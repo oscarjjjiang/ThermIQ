@@ -1,0 +1,5 @@
+# Laptop-side Python packages. Install with:  pip install -r requirements.txt
+mpremote
+pyserial
+numpy
+matplotlib

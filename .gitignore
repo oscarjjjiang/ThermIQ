@@ -1,0 +1,18 @@
+# Python virtual environment (rebuild with: pip install -r requirements.txt)
+.venv/
+venv/
+
+# Python cache files
+__pycache__/
+*.pyc
+
+# Recorded logs and plots (can be large; commit a good one with "git add -f")
+logs/
+
+# Editor / OS clutter
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+desktop.ini
+.DS_Store
