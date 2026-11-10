@@ -26,7 +26,7 @@ PIN_TC_CS = 17        # chip select: LOW = "talk to me"
 
 # ---------------------------------------------------------------- outputs
 PIN_HEATER = 15       # heater MOSFET module. main.py NEVER switches this on.
-PIN_FAN = 14          # fan MOSFET module (PWM)
+PIN_FAN = 14          # fan RELAY (jumper on H: HIGH = fan on). On/off only, no PWM!
 PIN_LASER = 13        # laser MOSFET module (simple on/off)
 PIN_LEDS = 12         # WS2812B ring data in
 PIN_VIBRATION = 11    # vibration motor module (simple on/off)
