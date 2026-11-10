@@ -165,6 +165,29 @@ almost always has some rotation, which the gyro sees.
 The `PauseDetector` class in `replay_pause.py` uses only `math`, so it can
 later be copied into the Pico firmware unchanged.
 
+## 4b. Motion classifier: still / shake / move (ML)
+
+**Double-click `start_trainer.bat`** (or `python tools\trainer_app.py`). Close
+Thonny's connection first. The app has three tabs:
+
+1. **Record**: click STILL / SHAKE / MOVE, do that motion for 20 s. Clips are
+   saved in `logs\train\` (these ARE committed to git: they're the dataset).
+2. **Train**: trains a decision tree, scores it on clips it never saw, and
+   writes `firmware\lib\motion_model.py` (plain if/else code for the Pico).
+3. **Test live**: runs the Pico's own classifier code on live data, with a
+   simulated heater: OFF after 0.3 s still or 1 s of shake.
+
+| Class | Motion | Heater rule (later) |
+|---|---|---|
+| still | not moving | off after 0.3 s (pause detector) |
+| shake | fast wiggle / twisting back and forth | off after 1 s of shake |
+| move | slow de-stringing sweep | allowed |
+
+**How much data can I collect?** As much as you like. The Pico never stores
+the recordings; it only gets the trained tree. The Pico limit is the **tree
+depth**, which caps the tree's size no matter how much data you have. See
+`PICO_MAX_TREE_DEPTH` in `firmware/config.py`; the app won't train deeper.
+
 ### CSV format (one line per sample, 50 per second)
 
 | column | unit | from |

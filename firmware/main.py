@@ -7,6 +7,7 @@
 #   t_ms,ax_g,ay_g,az_g,gx_dps,gy_dps,gz_dps,ir_c,tc_c,bus_v,current_a,power_w,trigger
 #
 # LED ring: blue = idle, green = trigger held.
+# Pico's on-board LED: ON = pause detected (sensor still), OFF = moving.
 # Trigger held -> fan and lasers ON. Released -> OFF.
 #
 # SAFETY: this program NEVER turns the heater on. The heater pin is set LOW
@@ -26,6 +27,7 @@ from mpu6050 import MPU6050
 from mlx90614 import MLX90614
 from ina226 import INA226
 from max31855 import MAX31855
+from pause_detector import PauseDetector
 
 NAN = float("nan")   # "not a number" - printed when a sensor is missing
 
@@ -39,6 +41,7 @@ FAN_ON_DUTY = config.FAN_DUTY_PERCENT * 65535 // 100   # duty_u16 goes 0..65535
 laser = Pin(config.PIN_LASER, Pin.OUT, value=0)
 vibration = Pin(config.PIN_VIBRATION, Pin.OUT, value=0)
 trigger = Pin(config.PIN_TRIGGER, Pin.IN, Pin.PULL_UP)
+pause_led = Pin("LED", Pin.OUT, value=0)   # Pico's on-board LED: ON = paused
 
 ring = neopixel.NeoPixel(Pin(config.PIN_LEDS), config.NUM_LEDS)
 B = config.LED_BRIGHTNESS
@@ -58,6 +61,7 @@ def all_outputs_off():
     fan.duty_u16(0)
     laser.value(0)
     vibration.value(0)
+    pause_led.value(0)
     set_ring(OFF)
 
 
@@ -95,6 +99,12 @@ if mpu:
     print("# Calibrating gyro - keep the tool still...")
     bias = mpu.calibrate_gyro()
     print("# gyro bias (deg/s): %.2f %.2f %.2f" % (bias[0], bias[1], bias[2]))
+
+# Pause detector (settings in config.py). For now it only drives the
+# on-board LED; later it will decide when the heater must switch off.
+detector = PauseDetector(config.PAUSE_GYRO_DPS, config.PAUSE_ACCEL_G,
+                         config.PAUSE_TIME_S, config.GRAVITY_G,
+                         config.IGNORE_GYRO_Y)
 
 
 # ---- 4. One reading per sensor (NaN if missing or a read fails) ----
@@ -162,6 +172,9 @@ try:
             last_trigger = trigger_held
 
         ax, ay, az, gx, gy, gz = read_motion()
+        paused = detector.update(time.ticks_ms(), ax, ay, az, gx, gy, gz)
+        pause_led.value(1 if paused else 0)
+
         ir_c = read_ir()
         tc_c = read_thermocouple()
         bus_v, current_a, power_w = read_power()

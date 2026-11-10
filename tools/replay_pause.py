@@ -20,7 +20,6 @@ TUNING TIPS
 
 import argparse
 import glob
-import math
 import os
 import sys
 
@@ -28,56 +27,25 @@ import numpy as np
 
 from csvlog import load_log
 
+# Use the SAME detector code and settings as the Pico:
+#   firmware/lib/pause_detector.py  and  firmware/config.py
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "firmware"))
+sys.path.insert(0, os.path.join(ROOT, "firmware", "lib"))
+import config                                   # noqa: E402  (firmware/config.py)
+from pause_detector import PauseDetector        # noqa: E402,F401  (imu_viewer uses it too)
+
 # ---------------------------------------------------------------- defaults
-# Change these, or override them from the command line.
-GYRO_THRESHOLD_DPS = 20.0   # "still" = total rotation speed below this
-ACCEL_THRESHOLD_G = 0.08    # "still" = |acceleration| within this of 1 g
-PAUSE_TIME_S = 0.3          # still for this long -> PAUSE (heater off)
-GRAVITY_G = 1.0             # what |a| reads at rest; set from test_02 if it isn't 1.00
+# Change them in firmware/config.py (then the Pico gets them too),
+# or override them for one run from the command line.
+GYRO_THRESHOLD_DPS = config.PAUSE_GYRO_DPS
+ACCEL_THRESHOLD_G = config.PAUSE_ACCEL_G
+PAUSE_TIME_S = config.PAUSE_TIME_S
+GRAVITY_G = config.GRAVITY_G
+IGNORE_GYRO_Y = config.IGNORE_GYRO_Y
 
 
-class PauseDetector:
-    """Decides, sample by sample, whether the hand has paused.
-
-    Written in plain Python with only `math`, so it can be copied to the
-    Pico later. (On the Pico, use time.ticks_diff() for the time subtraction.)
-    """
-
-    def __init__(self, gyro_threshold_dps, accel_threshold_g, pause_time_s, gravity_g=1.0):
-        self.gyro_threshold = gyro_threshold_dps
-        self.accel_threshold = accel_threshold_g
-        self.pause_time_ms = pause_time_s * 1000
-        self.gravity = gravity_g
-        self.still_since_ms = None   # when the current "still" stretch began
-
-    def update(self, t_ms, ax, ay, az, gx, gy, gz):
-        """Give it one sample. Returns True if we are in a PAUSE."""
-        values = (ax, ay, az, gx, gy, gz)
-
-        # FAIL SAFE: no sensor data = we can't prove the hand is moving,
-        # so act as if it paused (heater off).
-        if any(math.isnan(v) for v in values):
-            self.still_since_ms = t_ms
-            return True
-
-        # How fast is it rotating, in any direction?
-        gyro_total = math.sqrt(gx * gx + gy * gy + gz * gz)
-        # How far is total acceleration from plain gravity?
-        accel_total = math.sqrt(ax * ax + ay * ay + az * az)
-        accel_change = abs(accel_total - self.gravity)
-
-        still = gyro_total < self.gyro_threshold and accel_change < self.accel_threshold
-
-        if not still:
-            self.still_since_ms = None      # moving: reset the timer
-            return False
-
-        if self.still_since_ms is None:
-            self.still_since_ms = t_ms      # just became still: start the timer
-        return (t_ms - self.still_since_ms) >= self.pause_time_ms
-
-
-def make_demo_data(seed=1):
+def make_demo_data(gravity=1.0, seed=1):
     """Made-up 20 s recording at 50 Hz: moving / still / moving / ..."""
     rng = np.random.default_rng(seed)
     t_ms = np.arange(0, 20000, 20.0)
@@ -92,7 +60,7 @@ def make_demo_data(seed=1):
     gz = np.where(moving, 30 * wobble, 0) + rng.normal(0, 1.5, n)
     ax = np.where(moving, 0.3 * wobble, 0) + rng.normal(0, 0.01, n)
     ay = rng.normal(0, 0.01, n)
-    az = 1.0 + np.where(moving, 0.2 * wobble, 0) + rng.normal(0, 0.01, n)
+    az = gravity + np.where(moving, 0.2 * wobble, 0) + rng.normal(0, 0.01, n)
     trigger = ((t_ms >= 800) & (t_ms < 18500)).astype(float)
     return {"t_ms": t_ms, "t_s": t_ms / 1000, "ax_g": ax, "ay_g": ay, "az_g": az,
             "gx_dps": gx, "gy_dps": gy, "gz_dps": gz, "trigger": trigger}
@@ -124,13 +92,15 @@ def main():
                         help="seconds of stillness before PAUSE (default %(default)s)")
     parser.add_argument("--gravity", type=float, default=GRAVITY_G,
                         help="|a| at rest in g (default %(default)s)")
+    parser.add_argument("--count-gyro-y", action="store_true",
+                        help="count rotation around Y as moving (ignored by default)")
     parser.add_argument("--demo", action="store_true", help="use made-up data instead of a log")
     parser.add_argument("--no-show", action="store_true", help="save the PNG but don't open a window")
     args = parser.parse_args()
 
     if args.demo:
         os.makedirs("logs", exist_ok=True)
-        d, name, png = make_demo_data(), "demo data", os.path.join("logs", "pause_demo.png")
+        d, name, png = make_demo_data(args.gravity), "demo data", os.path.join("logs", "pause_demo.png")
     else:
         path = args.log
         if path is None:
@@ -142,7 +112,8 @@ def main():
         png = os.path.splitext(path)[0] + "_pause.png"
 
     # ---- replay, one sample at a time, exactly like the Pico would ----
-    detector = PauseDetector(args.gyro, args.accel, args.hold, args.gravity)
+    ignore_y = IGNORE_GYRO_Y and not args.count_gyro_y
+    detector = PauseDetector(args.gyro, args.accel, args.hold, args.gravity, ignore_y)
     paused = np.array([
         detector.update(d["t_ms"][i], d["ax_g"][i], d["ay_g"][i], d["az_g"][i],
                         d["gx_dps"][i], d["gy_dps"][i], d["gz_dps"][i])
@@ -150,7 +121,8 @@ def main():
     ])
 
     # The two numbers the detector compares against its thresholds:
-    gyro_total = np.sqrt(d["gx_dps"] ** 2 + d["gy_dps"] ** 2 + d["gz_dps"] ** 2)
+    gy = 0 if ignore_y else d["gy_dps"]
+    gyro_total = np.sqrt(d["gx_dps"] ** 2 + gy ** 2 + d["gz_dps"] ** 2)
     accel_change = np.abs(np.sqrt(d["ax_g"] ** 2 + d["ay_g"] ** 2 + d["az_g"] ** 2) - args.gravity)
 
     t = d["t_s"]
@@ -175,7 +147,8 @@ def main():
     fig.suptitle("%s   (gyro < %.0f dps, accel < %.3f g, hold %.2f s)"
                  % (name, args.gyro, args.accel, args.hold))
 
-    ax_g.plot(t, gyro_total, linewidth=1, label="total rotation")
+    ax_g.plot(t, gyro_total, linewidth=1,
+              label="rotation X+Z (Y ignored)" if ignore_y else "total rotation")
     ax_g.axhline(args.gyro, color="red", linestyle="--", label="threshold")
     ax_g.set_ylabel("deg/s")
     ax_g.legend(loc="upper right")

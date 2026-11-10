@@ -53,3 +53,21 @@ HEATER_PWM_FREQ = 10  # Hz, for later (software timing)
 INA226_SHUNT_OHMS = 0.1
 
 SAMPLE_HZ = 50        # how many CSV lines per second main.py prints
+
+# ---------------------------------------------------------------- pause detection
+# Used by lib/pause_detector.py on the Pico AND by the laptop tools
+# (replay_pause.py, imu_viewer.py), so change them here only.
+PAUSE_GYRO_DPS = 20.0   # "still" = rotation speed below this (deg/s)
+PAUSE_ACCEL_G = 0.08    # "still" = |acceleration| within this of gravity (g)
+PAUSE_TIME_S = 0.3      # still for this long -> PAUSE (heater off)
+GRAVITY_G = 1.075       # what |a| reads at rest. Your MPU6050 read 1.07-1.08
+                        # in test_02 (2026-11-08); re-check if you swap sensors.
+IGNORE_GYRO_Y = True    # True: rotation around the Y axis does NOT count as moving
+                        # (pause detector only - the ML classifier uses all axes)
+
+# ---------------------------------------------------------------- motion classifier (ML)
+# The classifier looks at the last ML_WINDOW_SAMPLES samples and decides
+# still / shake / move. Training (laptop) and the Pico must use the same window.
+ML_WINDOW_SAMPLES = 25  # 25 samples at 50 Hz = 0.5 s of motion per decision
+ML_HOP_SAMPLES = 5      # make a new decision every 5 samples = 0.1 s
+SHAKE_OFF_TIME_S = 1.0  # later: shake for this long -> heater off

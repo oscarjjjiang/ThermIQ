@@ -7,7 +7,9 @@ __pycache__/
 *.pyc
 
 # Recorded logs and plots (can be large; commit a good one with "git add -f")
-logs/
+logs/*
+# ...EXCEPT the labelled ML training clips: they are the valuable dataset, keep them.
+!logs/train/
 
 # Editor / OS clutter
 .vscode/
