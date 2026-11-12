@@ -4,3 +4,4 @@ pyserial
 numpy
 matplotlib
 scikit-learn
+manifold3d
