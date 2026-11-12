@@ -1,39 +1,21 @@
-# test_00_hello.py - "hello world" for the Pico. Needs NO wiring.
-#
-# Run it from Thonny (open this file, press F5) or from cmd:
-#   mpremote run tests/test_00_hello.py
-#
-# What to expect:
-#   - Text about your Pico printed in the Shell.
-#   - The small green LED on the Pico board blinks 10 times.
-
-import sys
+from machine import Pin, PWM
 import time
-import machine
-from machine import Pin
 
-print("Hello from the Pico!")
-print("MicroPython version:", sys.version)
-print("Board:", sys.implementation._machine)
-print("CPU speed: %d MHz" % (machine.freq() // 1_000_000))
+mos = PWM(Pin(15))
+mos.freq(1000)
+sw = Pin(10, Pin.IN, Pin.PULL_UP)
 
-# The Pico's own temperature sensor is on ADC channel 4.
-# This formula is from the RP2040 datasheet. It reads the CHIP's
-# temperature, so it's a few degrees above room temperature.
-sensor = machine.ADC(4)
-volts = sensor.read_u16() * 3.3 / 65535
-chip_temp_c = 27 - (volts - 0.706) / 0.001721
-print("Chip temperature: %.1f C" % chip_temp_c)
+def duty(pct):
+    mos.duty_u16(int(pct / 100 * 65535))
 
-# "LED" is the name of the built-in LED (GP25 on a Pico H).
-led = Pin("LED", Pin.OUT)
+duty(0)
+print("Step 1: ramp test")
+for pct in (100, 0, 30, 60, 100, 0):
+    print("MOSFET", pct, "%")
+    duty(pct)
+    time.sleep(3)
 
-print("Blinking the on-board LED 10 times...")
-for i in range(1, 11):
-    led.on()
-    time.sleep(0.2)
-    led.off()
-    time.sleep(0.2)
-    print("blink", i)
-
-print("Done! Your Pico works.")
+print("Step 2: hold the switch to run the fan (Ctrl+C to stop)")
+while True:
+    duty(100 if sw.value() == 0 else 0)
+    time.sleep(0.02)
