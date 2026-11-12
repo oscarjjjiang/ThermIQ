@@ -135,6 +135,24 @@ mpremote run tests/test_10_fan.py             fan     (needs 20 V)
 mpremote run tests/test_11_heater_safety.py   checks heater line has NO current with GP15 LOW
 ```
 
+**Live sensor window:** double-click `start_dashboard.bat` and press START.
+It runs `tests/test_15_live_dashboard.py` (fan ON, rainbow LED ring, buzz
+every 2 s) and shows the infrared + IMU readings as numbers and graphs.
+STOP switches everything off.
+
+**Control panel:** double-click `start_control_panel.bat` and press CONNECT.
+Switch the fan, vibration motor, LED ring (rainbow / any colour / brightness),
+the Pico's LED and the heater MOSFET on and off, see the trigger, and watch
+the IR + IMU readings. The Pico side is `firmware/remote_control.py`. It is
+the ONE exception to safety rule 1: it can switch the heater MOSFET, but only
+after "Unlock heater", only while the fan is on, for at most 60 s, and it cuts
+the heater by itself if the laptop goes silent for 1.5 s.
+
+To make the Pico run that on every power-up (no laptop needed):
+`.venv\Scripts\python.exe tools\autostart.py dashboard`. Switch back to the
+normal firmware (needed by the trainer app, `log_motion.py`, `imu_viewer.py`) with
+`.venv\Scripts\python.exe tools\autostart.py sensors`.
+
 Running a test stops main.py (its outputs switch off). Press the Pico's
 reset (or `mpremote reset`) to start main.py again.
 
