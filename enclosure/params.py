@@ -141,6 +141,11 @@ pico_usb_height = 12.0     # [MEASURE] breakout underside to USB socket centre
 pico_usb_overhang = 1.0    # [MEASURE] socket sticks out past the board edge
 pico_hole_inset = 3.0      # [MEASURE] mounting holes, from each corner
 pico_v = 1.5               # top edge of the board
+pico_plug_h = 9.5          # [MEASURE] free space kept above the breakout for upright
+                           # Dupont plugs and their wire bends (on top of the 15 mm stack)
+grip_top_right = 24.0      # right side of the receiver block and upper grip is widened
+                           # to this (flush with the body) so the Wagos clear the plugs
+wide_v = 46.0              # the widening runs down the grip to here, then slopes back in
 buck = (63.0, 27.0, 12.0)      # XY-3606
 buck_uv = (9.5, 51.0)
 pd = (25.0, 12.0, 5.0)         # USB-C PD trigger board
@@ -148,7 +153,7 @@ pd_u = 23.0                # centre of the board, front-to-back
 pd_y = 5.5                 # socket centre, off the seam toward the right
 pd_socket_h = 3.2
 wago = (20.0, 19.0, 8.5)
-wago_v = 3.0
+wago_v = 12.0             # rack top edge, low enough that the rear Wago stays under the body floor
 
 # -------------------------------------------------------------- cable ports
 usbc_slot = (9.5, 3.6, 1.5)      # power port: width, height, corner radius

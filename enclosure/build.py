@@ -321,11 +321,39 @@ block_in_cs = block_cs.offset(-wall, JoinType.Miter, 4.0)
 block_out = chamfer_prism(block_cs, GW, 3.0)
 block_cav = chamfer_prism(block_in_cs, GI, 2.0)
 
+# right side of the receiver block and upper grip, widened flush with the body.
+# The Wago rack sits against this wall, leaving the space above the Pico
+# breakout free for upright Dupont plugs.
+RW, RWI = P.grip_top_right, P.grip_top_right - wall
+v_slope = P.wide_v + (RW - GW)                     # 45 degree slope back to the grip width
+
+
+def grip_box(u0, u1, y0, y1, v0, v1):
+    """Box in grip axes: u0..u1 front-to-back, y0..y1 across, v0..v1 down the grip."""
+    return to_grip(Manifold.cube([u1 - u0, y1 - y0, v1 - v0]).translate([u0, y0, -v1]))
+
+
+def right_swell(u0, u1, yo, v_end, v_low, c, grip_size):
+    """Widened right half: full width down to v_end, then a 45 degree slope that
+    ends at v_low on the grip's own cross-section (grip_size: list of (u0, u1, y))."""
+    parts = [grip_box(u0 + c, u1 - c, 0, yo, -GTOP, v_end),       # widened part
+             grip_box(u0, u1, 0, yo - c, -GTOP, v_end)]           # with chamfered edges
+    parts += [grip_box(a, b, 0, y, v_low, v_low + 0.01) for a, b, y in grip_size]
+    return Manifold.batch_hull(parts)
+
+
+in_body_ok = box(-50, 300, 0, BIG, -300, P.body_chamfer)   # fills the body's lower chamfer too
+swell_out = right_swell(bf, d, RW, P.wide_v, v_slope, 3.0,
+                        [(cf, d - cr_, GW), (0, d, GW - cf)]) ^ in_body_ok
+swell_cav = right_swell(bf + wall, d - wall, RWI, P.wide_v - 1.0, v_slope - 1.0, 2.0,
+                        [(cf + 1.0, d - cr_ - 1.0, GI), (wall, d - wall, GI - cf)]) \
+    ^ push(block_in_cs + outline(uv_rect(wall, d - wall, -GTOP, heel_in)), -1, BIG)
+
 # the grip is only open to the body through one opening (wires, Pico corner)
 JUNC = (134.0, G(d - wall, 0)[0] + (d - wall) * SR * SR / CR + 0.8)
 below = box(-50, 300, -BIG, BIG, -300, 0)
 junction = box(JUNC[0], JUNC[1], -GI, GI, -1, wall + 0.5)
-grip_space = (grip_cav + block_cav) ^ (below + junction)
+grip_space = (grip_cav + block_cav + swell_cav) ^ (below + junction)
 
 # ---- lower frame: chin pod (holds ToF B), keel and the hand loop ------------
 # Everything here is hollow. The hollow is also the wire channel for ToF B:
@@ -381,7 +409,7 @@ frame_out = union([chin_out, keel_out, gusset] + seg_out)
 frame_cav = union([chin_cav, keel_in] + seg_in)
 CHIN_SCREW = (ramp_x - 6.0, P.keel_z - 5.0)
 
-outer = union([body_out, hood_out, spine, grip_out, block_out, frame_out])
+outer = union([body_out, hood_out, spine, grip_out, block_out, frame_out, swell_out])
 cavity = body_cav + grip_space + frame_cav
 shell = outer - cavity
 
@@ -594,7 +622,7 @@ wago_u = P.wago[1] + tol                      # pocket size along u
 wv0, wv1 = P.wago_v, P.wago_v + P.wago[0] + tol
 rack_u1 = d - wall - 2.6
 rack_u0 = rack_u1 - 3 * wago_u - 2 * 1.2
-wago_y = GI - P.wago[2] - 0.15                # inner face of the connectors
+wago_y = RWI - P.wago[2] - 0.15               # inner face of the connectors (widened wall)
 for i in (1, 2):
     us = rack_u0 + i * wago_u + (i - 1) * 1.2
     wp(1, uv_rect(us, us + 1.2, wv0, wv1), wago_y + 3.0)
@@ -821,6 +849,9 @@ def components():
                           (0.85, 0.15, 0.15))
     py = -GI + pico_so
     c["Pico breakout"] = (prism(uv_rect(pico_u0, pico_u1, pico_v0, pico_v1), py, py + P.pico[2]), (0.15, 0.55, 0.30))
+    top = py + P.pico[2] + 0.05
+    c["Pico plug space"] = (prism(uv_rect(pico_u0, pico_u1, pico_v0, pico_v1), top, top + P.pico_plug_h),
+                            (0.70, 0.90, 0.70))
     c["buck XY-3606"] = (prism(uv_rect(buck_u0, buck_u1, buck_v0, buck_v1), buck_y0, buck_y0 + P.buck[2]),
                          (0.20, 0.35, 0.75))
     c["PD trigger"] = (prism(uv_rect(pdu0, pdu1, pd_v0, pd_v1), pd_pcb, pd_seat)

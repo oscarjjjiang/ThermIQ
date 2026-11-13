@@ -38,7 +38,9 @@ They are marked `[MEASURE]` in `params.py`. The defaults are best guesses.
 - **LED ring**: outer and inner diameter, total thickness.
 - **Pico breakout**: height from the underside of the breakout to the centre of
   the micro-USB socket (`pico_usb_height`), how far the socket sticks out past
-  the board edge, and the mounting-hole positions.
+  the board edge, and the mounting-hole positions. Also how tall your Dupont
+  plugs and their wire bends stand above the top of the breakout
+  (`pico_plug_h`, the model keeps 9.5 mm free).
 - **MLX90614 board**: board width and height.
 - **VL53L0X boards** (`tof_board`, `tof_chip_off`): the model assumes the common
   25 x 10.7 mm board, pins along a long edge, chip 2 mm off centre away from
@@ -136,6 +138,11 @@ model departs from it:
     right wall, and a collar inside runs from the wall to the fan face. The fan
     now breathes outside air directly. The rear slits stay, but they only vent
     the body now: no forced air passes over the electronics.
+11. **Room for Dupont plugs above the Pico** (added on request). The space over
+    the whole breakout is kept free (`pico_plug_h`). To make room, the right
+    side of the receiver block and the top of the grip are widened flush with
+    the body (48 mm) down to 46 mm below it, then slope back to the 34 mm grip.
+    The Wago rack moved out against that wall and 9 mm further down the grip.
 
 ## ToF readings, for the firmware
 
@@ -156,6 +163,9 @@ For a flat surface square to the barrel, `d` mm in front of the nozzle:
 - The infrared sensor's 35 degree cone is wider than the gap it looks through,
   so part of what it sees is the hot nozzle. Expect to calibrate for that, or
   fit a small tube in front of the sensor to narrow its view.
+- The widened right side sits under the top of your palm (right-handed hold).
+  If it feels bulky, lower `pico_plug_h` or `grip_top_right` and rebuild; the
+  build will flag it if the Wagos then hit the plug space.
 - Finger room: the loop's bottom bar meets the grip front 101 mm down, which
   leaves about 43 mm between the receiver block and the bar, enough for two
   fingers. Lengthening `grip_len` and lowering the last point of `loop_pts`
