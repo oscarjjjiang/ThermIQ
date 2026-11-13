@@ -19,9 +19,10 @@ It takes about a minute and rewrites everything in `enclosure\out`:
 |---|---|
 | `out\stl\*.stl` | One file per part, already turned to its print side |
 | `out\view_*.png`, `out\section_*.png`, `out\inside_*.png` | Preview pictures |
-| `out\report.txt` | Sizes, the 6 mm hot-zone check, collision check, overhangs |
+| `out\report.txt` | Sizes, the 6 mm hot-zone check, collision check, wire-path check, overhangs |
+| `out\wire_paths.png` | Side view of the air a 6 mm wire bundle can reach from the Pico |
 
-Add `--no-render` to skip the pictures (2 seconds instead of a minute).
+Add `--no-render` to skip the pictures (about 20 seconds instead of a minute).
 Read `report.txt` after every change: any line starting with `!!` is a problem.
 
 The only extra package is `manifold3d` (already in `requirements.txt`).
@@ -77,14 +78,16 @@ Everything except four items lives in the **left shell**, so it can lie open on
 the bench while you wire it.
 
 1. Left shell: press in the inserts. Screw down the Pico breakout (micro-USB
-   toward the back of the grip) and the MPU6050. Drop the buck converter and
-   MOSFET module into their corner posts.
-2. Right shell: vibration motor into its pocket, the three Wago connectors into
+   toward the back of the grip) and the MPU6050. Drop the buck converter into
+   its corner posts.
+2. Right shell: MOSFET module into its corner posts in the lower grip (the buck
+   converter beside it keeps it in when the shells close), vibration motor into
+   its pocket, the three Wago connectors into
    the rack, PD board onto its rails with the clamp bar screwed over the socket.
 3. Wrap the tube's rear 10 mm in ceramic paper, put a paper washer on its end,
    slide it into the clamp ring and pinch the screw.
 4. Into the left shell: clamp ring, thermal fuse (in the two clip bars of the
-   fuse bay), fan duct, fan (inlet facing the right shell; if your fan's inlet
+   fuse bay; its legs go down through the slot under the bay), fan duct, fan (inlet facing the right shell; if your fan's inlet
    ends up on the other side, set `fan_intake_side = "left"`), relay (its board edges slide under the ledges),
    infrared sensor (can into the half-bore, board into the slot), rear switch.
    ToF A into the slot above the infrared window, ToF B into the chin, both with
@@ -118,8 +121,8 @@ model departs from it:
    an open slot on top so the sensor can see the target.
 4. **The barrel axis is low in the body** (19 mm up, not centred) so the fan
    outlet lines up with the tube and the boards fit above the air path.
-5. **MOSFET and vibration motor are behind the fan**, not beside the duct; only
-   the relay and MPU6050 fit above it.
+5. **Vibration motor behind the fan, MOSFET in the lower grip**, not beside the
+   duct; only the relay and MPU6050 fit above it.
 6. **Three extra small parts**: LED back ring, PD clamp bar, data-port plug.
 7. **No trigger.** The only control is the switch at the back (the GP10
    "trigger toggle"). The trigger blade, microswitch and spring are gone.
@@ -143,6 +146,18 @@ model departs from it:
     side of the receiver block and the top of the grip are widened flush with
     the body (48 mm) down to 46 mm below it, then slope back to the 34 mm grip.
     The Wago rack moved out against that wall and 9 mm further down the grip.
+12. **Wire passages between the boards** (added on request). The fan and its
+    guide ribs used to wall off the front half of the body. A lane about
+    8 x 9 mm now runs along the inside of the left wall from the front of the
+    body to the rear bay, notched through the filler parts of the ribs it
+    crosses (fuse bay, clamp saddles, fan guides). The pocket under the fuse bay
+    opens into it, and the roof opening into the sensor block is longer.
+    To make room the MOSFET module moved from behind the fan into the lower
+    grip (right wall), next to the Wagos and the PD board. The front seam screw
+    moved up 3.5 mm, and the LED wire notch is now 7 x 8.5 mm.
+    Every build checks that a 6 mm bundle can reach each board from the Pico
+    (3 mm for the LED ring's leads, 2 mm for the fuse legs): see `report.txt`
+    and `wire_paths.png`.
 
 ## ToF readings, for the firmware
 
@@ -176,6 +191,8 @@ For a flat surface square to the barrel, `d` mm in front of the nozzle:
 - The sensor block now stands 29 mm above the roof, to fit ToF A and its
   Dupont plugs above the infrared sensor. Soldering wires straight to ToF A
   instead of using a header would let it come down about 3 mm.
+- Use silicone-insulated wire for the LED ring leads and the heater/fuse
+  wiring: they pass near the front of the body, close to the hot tube.
 - The wall behind each cable port's recess is only 0.4 mm thick (the brief asks
   for a 2 mm recess in a 2.4 mm wall and the socket within 0.5 mm of it).
 - The model is checked by the script for collisions and clearances, but nothing

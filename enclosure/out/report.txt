@@ -7,15 +7,15 @@ Intake open area: 476 mm2 rear slits (need 400), plus a 28 mm fan inlet on the r
 Shell screws: 14 x M3 (need 7)
 
 Printable parts
-  left_shell          208.7 x  25.5 x  194.2 mm   126.9 cm3  pieces=1  ok
-  right_shell         208.7 x  24.0 x  194.2 mm   127.6 cm3  pieces=1  ok
+  left_shell          208.7 x  25.5 x  194.2 mm   121.4 cm3  pieces=1  ok
+  right_shell         208.7 x  24.0 x  194.2 mm   127.3 cm3  pieces=1  ok
   muzzle_shroud        59.4 x  53.8 x   53.8 mm    15.2 cm3  pieces=1  ok
   fan_duct             26.5 x  24.0 x   25.0 mm     3.0 cm3  pieces=1  ok
   barrel_clamp_ring    13.0 x  30.0 x   39.0 mm     8.1 cm3  pieces=1  ok
   pd_clamp_bar         25.3 x   2.5 x   12.2 mm     0.3 cm3  pieces=1  ok
   data_port_plug        9.1 x   7.7 x   15.1 mm     0.2 cm3  pieces=1  ok
   led_back_ring         1.2 x  50.2 x   50.2 mm     1.1 cm3  pieces=1  ok
-  plastic if printed solid: 283 cm3 = about 302 g in ASA (real prints with infill weigh less)
+  plastic if printed solid: 277 cm3 = about 296 g in ASA (real prints with infill weigh less)
 
 Hot zone: plastic within 6.5 mm of the bare barrel (must be none)
   none - every part keeps 6 mm or more
@@ -25,6 +25,25 @@ Collisions between bought parts and printed parts (should be none)
 
 ToF view cones (28.0 deg wide incl. margin): plastic or metal inside them (must be none)
   none - both sensors see past the shroud
+
+Wire paths from the Pico (bundle 6 mm wide, LED ring 3 mm; see wire_paths.png)
+  Pico breakout    reached
+  buck XY-3606     reached
+  PD trigger       reached
+  Wago 1           reached
+  Wago 2           reached
+  Wago 3           reached
+  MOSFET           reached
+  relay            reached
+  MPU6050          reached
+  vibration motor  reached
+  rocker switch    reached
+  fan              reached
+  IR sensor        reached
+  ToF A            reached
+  ToF B            reached
+  LED ring         reached
+  thermal fuse     reached
 
 ToF geometry, for the firmware (flat surface square to the barrel,
 d = distance from the nozzle tip):
@@ -37,7 +56,7 @@ Hand loop: front leg 73 mm behind the front face; bottom bar meets the grip 101 
   finger room on the grip front between the receiver block and the loop bar: 43 mm
 
 Overhangs steeper than 45 degrees, in print position (area that needs support)
-  left_shell            8777 mm2
+  left_shell            9306 mm2
   right_shell           5528 mm2
   muzzle_shroud          291 mm2
   fan_duct                 0 mm2

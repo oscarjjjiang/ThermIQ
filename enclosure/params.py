@@ -103,7 +103,8 @@ mpu = (21.0, 16.0, 3.0)
 vib = (22.0, 20.0, 8.0)
 relay_x = 30.0             # relay lies flat on top of the fuse bay
 mpu_pos = (61.0, 30.5)     # (X, Z) of the board's front-bottom corner, left wall
-mosfet_pos = (136.0, 13.0)  # left wall, behind the fan
+mosfet_uv = (15.0, 52.5)   # in the lower grip, right wall: (u, v) of its front-top corner,
+                           # long side down the grip (moved out of the wire lane's way)
 vib_pos = (136.0, 15.0)    # right wall, pressed against the shell
 board_standoff = 2.0
 
@@ -115,6 +116,14 @@ switch_h = 21.0
 switch_z = 34.0            # centre height on the rear face
 switch_panel_t = 2.0       # wall thickness left at the cut-out (1.5 - 2)
 switch_depth = 24.0        # switch body plus terminals behind the panel
+
+# ------------------------------------------------------------ wire passages
+# Lane along the inside of the left wall, front of the body to the rear bay:
+# (X from, X to, inner edge Y, Z from, Z to). It is notched through the ribs
+# it crosses so a wire bundle can get past the fan.
+wire_lane = (3.0, 165.0, -13.4, 18.0, 27.0)
+wire_bundle = 6.0          # the build checks every board is reachable with this bundle
+led_bundle = 3.0           # the LED ring's 3 thin wires use the small notch in the bezel
 
 # ------------------------------------------------------------- intake slits
 intake_n = 7               # slits per side
@@ -198,7 +207,7 @@ boss_r_screw = 4.2
 pilot_m25 = 2.1            # self-tapping hole for M2.5 board screws
 
 # screw positions.  body: (X, Z)   grip: (u, v)
-body_screws = [(9.0, 42.5), (34.0, 6.2), (64.0, 6.2), (87.4, 45.4),
+body_screws = [(9.0, 46.0), (34.0, 6.2), (64.0, 6.2), (87.4, 45.4),
                (137.0, 45.9), (176.5, 17.5), (185.0, 6.0)]
 grip_screws = [(4.8, 88.0), (4.8, 110.6), (41.2, 57.0), (41.2, 110.6), (-7.0, 48.6)]
 # plus two in the lower frame (chin pod and loop corner), placed by build.py

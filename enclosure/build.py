@@ -479,7 +479,7 @@ def xz(pts):
 spig_r0, spig_r1 = shroud_r, shroud_r + 1.7
 cuts.append(oct_x(-0.01, wall + 0.01, spig_r0 + tol, spig_r1 + tol))      # cone seat
 cuts.append(cyl_x(wall, wall + 2.6, P.flange_r + 0.5))                    # flange room
-cuts.append(box(-0.1, wall + 2.6, -2.5, 2.5, AZ + 14, AZ + 20.5))         # LED wires
+cuts.append(box(-0.1, wall + 2.6, -3.5, 3.5, AZ + 14, AZ + 22.5))         # LED wires
 
 both(rect(clamp_x0 - 1.9, clamp_x0 - 0.3, wall, AZ + 17))                  # front stop
 cuts.append(cyl_x(clamp_x0 - 2.1, clamp_x0 - 0.1, bare_r))
@@ -496,7 +496,7 @@ cuts += [ir_can_cut, ir_slot_cut]
 t_ch = ir_t_board + 2.1
 behind = outline([ir_pt(t_ch, -200), ir_pt(t_ch, 200), ir_pt(t_ch + 300, 200), ir_pt(t_ch + 300, -200)])
 chamber_cs = (pod_cs.offset(-wall, JoinType.Miter, 4.0) ^ behind) \
-    + (outline(rect(18.0, POD_END - 10.0, H - wall - 2.0, H + 0.5)) ^ behind)
+    + outline(rect(14.0, POD_END - 10.0, H - wall - 2.0, H + 0.5))   # opening down into the body
 cuts.append(push(chamber_cs, -(ir_hw - 1.3), ir_hw - 1.3))
 cuts += [TA["window"], TA["pockets"]]
 
@@ -541,6 +541,13 @@ for s in (-1, 1):
     wp(s, rect(fan_x0 - 6, fan_x0 - 1.9, out_z0 + 2, out_z1 - 2), s * (flange_hw + 0.15))
     wp(s, rect(fan_x0 - 6, fan_x0 - 1.9, flange_z1 + 0.3, flange_z1 + 1.9), 0)
 
+# ---- wire lane past the fan, along the left wall ----------------------------
+lx0, lx1, ly, lz0, lz1 = P.wire_lane
+WIRE_LANE = box(lx0, lx1, -IW + 0.01, ly, lz0, lz1)
+cuts.append(WIRE_LANE)
+# the thermal fuse's leads come out under the fuse bay; open that pocket up into the lane
+cuts.append(box(fuse_x0 - 4.0, 58.0, -IW + 0.01, ly, 8.0, lz0 + 1.0))
+
 # ---- fan inlet: round hole in the side wall, lined up with the fan's inlet --
 FAN_IN = ((fan_x0 + fan_x1) / 2 + P.fan_intake_off[0], (fan_z0 + fan_z1) / 2 + P.fan_intake_off[1])
 fan_ri = P.fan_intake_d / 2
@@ -569,10 +576,7 @@ for s in INTAKE_SIDES:
         late_add.append(union(bars) ^ prism(circle(*FAN_IN, fan_ri + 0.5, 72), -BIG, BIG))
 INLET_AREA = math.pi * fan_ri ** 2 - P.fan_grille_bars * P.fan_grille_w * 2 * fan_ri * 0.85
 
-# ---- rear bay: MOSFET (left), vibration motor (right), switch, intake -------
-ox, oz = P.mosfet_pos
-cradle(-1, xz, ox, ox + P.mosfet[0], oz, oz + P.mosfet[1], IW, P.board_standoff, 3.1)
-wp(1, rect(ox + 25, ox + 27.4, oz + 4, oz + 13), -(IW - P.board_standoff - P.mosfet[2] - tol))
+# ---- rear bay: vibration motor (right), switch, intake ----------------------
 vx, vz = P.vib_pos
 cradle(1, xz, vx, vx + P.vib[0], vz, vz + P.vib[1], IW, 0.0, 5.0)
 wp(-1, rect(vx + 5, vx + 17, vz + 17, vz + 19.4), IW - P.vib[2] - tol)    # press fin
@@ -641,7 +645,13 @@ cuts += [to_grip(port), to_grip(cbore), to_grip(lipc), to_grip(notch)]      # no
 
 # ---- lower grip: buck (left), PD board (right, heel) -------------------------
 cradle(-1, uv, buck_u0, buck_u1, buck_v0, buck_v1, GI, 1.5, 3.1)
-wp(1, uv_rect(24, 26.4, 70, 78), buck_y0 + P.buck[2] + tol)               # hold-down
+wp(1, uv_rect(10.5, 12.9, 66, 74), buck_y0 + P.buck[2] + tol)            # buck hold-down
+
+# MOSFET module: right wall of the lower grip, long side down the grip. The
+# buck converter right beside it stops it from falling out of its posts.
+mu0, mv0 = P.mosfet_uv
+mu1, mv1 = mu0 + P.mosfet[1], mv0 + P.mosfet[0]
+cradle(1, uv, mu0, mu1, mv0, mv1, GI, P.board_standoff, 3.1)
 
 pdu0, pdu1 = P.pd_u - P.pd[1] / 2, P.pd_u + P.pd[1] / 2
 pd_sock = P.pd_y - P.pd_socket_h / 2          # socket face toward the seam
@@ -788,7 +798,7 @@ PRINT_AS = {}    # parts that are exported in a different pose than they sit in 
 def make_led_back():
     """Thin ring that closes the back of the bezel behind the LED ring."""
     m = cyl_x(-P.led_back_t, 0, P.led_od / 2 + tol - 0.2) - cyl_x(-P.led_back_t - 1, 1, P.flange_r + 0.3)
-    return m - box(-P.led_back_t - 1, 1, -2.5, 2.5, AZ + 14, AZ + 21)       # LED wires
+    return m - box(-P.led_back_t - 1, 1, -3.5, 3.5, AZ + 14, AZ + 22.5)     # LED wires
 
 
 shroud = make_shroud()
@@ -842,7 +852,8 @@ def components():
                   (0.20, 0.40, 0.80))
     yb = -IW + P.board_standoff
     c["MPU6050"] = (box(mx, mx + P.mpu[0], yb, yb + P.mpu[2], mz, mz + P.mpu[1]), (0.30, 0.60, 0.90))
-    c["MOSFET"] = (box(ox, ox + P.mosfet[0], yb, yb + P.mosfet[2], oz, oz + P.mosfet[1]), (0.80, 0.30, 0.30))
+    my1 = GI - P.board_standoff
+    c["MOSFET"] = (prism(uv_rect(mu0, mu1, mv0, mv1), my1 - P.mosfet[2], my1), (0.80, 0.30, 0.30))
     c["vibration motor"] = (box(vx, vx + P.vib[0], IW - P.vib[2], IW, vz, vz + P.vib[1]), (0.60, 0.30, 0.70))
     c["rocker switch"] = (box(L - P.switch_depth, L + 1.5, -P.switch_w / 2 + 1, P.switch_w / 2 - 1, sw0 + 1, sw1 - 1)
                           + box(L - 0.4, L + 1.5, -P.switch_w / 2 - 1.5, P.switch_w / 2 + 1.5, sw0 - 1.5, sw1 + 1.5),
@@ -874,6 +885,22 @@ COMPONENTS = components()
 
 
 # ================================================================== checks ==
+WIRED = ["Pico breakout", "buck XY-3606", "PD trigger", "Wago 1", "Wago 2", "Wago 3", "MOSFET",
+         "relay", "MPU6050", "vibration motor", "rocker switch", "fan", "IR sensor", "ToF A", "ToF B"]
+
+
+def check_wires():
+    """Every board that needs wires must be reachable from the Pico's plug space."""
+    import wiring
+    bundles = {n: P.wire_bundle for n in WIRED}
+    bundles["LED ring"] = P.led_bundle
+    bundles["thermal fuse"] = 2.0                               # its bare legs, through the lead slot
+    comps = {n: m for n, (m, _) in COMPONENTS.items() if n != "Pico plug space"}
+    envelope = outer + oct_x(-rim_len - 0.5, 0.1, rim_r)       # the gun incl. the LED bezel
+    return wiring.check(envelope, PARTS.values(), comps, bundles, COMPONENTS["Pico plug space"][0],
+                        os.path.join(OUT, "wire_paths.png"))
+
+
 def run_checks():
     lines = []
     say = lines.append
@@ -954,6 +981,11 @@ def run_checks():
                 say(f"  !! {cname} hits {pname} ({v:.0f} mm3)")
     if clear:
         say("  none - both sensors see past the shroud")
+    say("")
+    say("Wire paths from the Pico (bundle %.0f mm wide, LED ring %.0f mm; see wire_paths.png)"
+        % (P.wire_bundle, P.led_bundle))
+    for name, ok in check_wires().items():
+        say(f"  {name:16s} {'reached' if ok else '!! NOT REACHED - no path wide enough'}")
     say("")
     say("ToF geometry, for the firmware (flat surface square to the barrel,")
     say("d = distance from the nozzle tip):")
