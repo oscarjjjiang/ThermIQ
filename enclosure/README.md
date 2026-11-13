@@ -32,7 +32,9 @@ They are marked `[MEASURE]` in `params.py`. The defaults are best guesses.
 
 - **Fan**: the report's parts list says 40 x 40 x 20, the enclosure brief said
   40 x 40 x 10. The model uses **20**. Also measure the outlet opening and how far
-  it sits from the corner.
+  it sits from the corner, and the round inlet on its flat face: diameter
+  (`fan_intake_d`, model uses 28) and how far its centre sits from the centre
+  of that face (`fan_intake_off`).
 - **LED ring**: outer and inner diameter, total thickness.
 - **Pico breakout**: height from the underside of the breakout to the centre of
   the micro-USB socket (`pico_usb_height`), how far the socket sticks out past
@@ -80,7 +82,8 @@ the bench while you wire it.
 3. Wrap the tube's rear 10 mm in ceramic paper, put a paper washer on its end,
    slide it into the clamp ring and pinch the screw.
 4. Into the left shell: clamp ring, thermal fuse (in the two clip bars of the
-   fuse bay), fan duct, fan, relay (its board edges slide under the ledges),
+   fuse bay), fan duct, fan (inlet facing the right shell; if your fan's inlet
+   ends up on the other side, set `fan_intake_side = "left"`), relay (its board edges slide under the ledges),
    infrared sensor (can into the half-bore, board into the slot), rear switch.
    ToF A into the slot above the infrared window, ToF B into the chin, both with
    the pins at the top and the Dupont plugs already on.
@@ -128,6 +131,11 @@ model departs from it:
 9. **Hand loop, chin and keel** (added on request). The loop runs from under the
    body down and back into the front of the grip. It is hollow and doubles as
    the wire channel for ToF B. The keel joins it to the chin.
+10. **Fan inlet on the side** (added on request). The blower's round inlet faces
+    the side of the gun, so a matching hole with three guard bars sits in the
+    right wall, and a collar inside runs from the wall to the fan face. The fan
+    now breathes outside air directly. The rear slits stay, but they only vent
+    the body now: no forced air passes over the electronics.
 
 ## ToF readings, for the firmware
 

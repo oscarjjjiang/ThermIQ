@@ -86,6 +86,14 @@ fan_outlet_len = 20.0      # [MEASURE] outlet size along the 40 mm side
 fan_outlet_w = 18.0        # [MEASURE] outlet size across the thickness
 fan_outlet_offset = 2.0    # [MEASURE] outlet starts this far from the corner
 fan_x = 92.0               # front face of the fan
+# The blower's round inlet is on its flat 40 x 40 face, which faces the side of
+# the gun. A matching hole in the side wall plus a short collar out to the fan
+# lets it breathe straight from outside.
+fan_intake_d = 28.0        # [MEASURE] diameter of the inlet hole on the fan's face
+fan_intake_off = (0.0, 0.0)  # [MEASURE] inlet centre from the fan face's centre (X, Z)
+fan_intake_side = "right"  # "left", "right" or "both" - the side your fan's inlet faces
+fan_grille_bars = 3        # finger guard bars across the hole (0 = open hole)
+fan_grille_w = 1.6
 
 # ---------------------------------------------------- boards in the upper body
 #                 (length, height, thickness)

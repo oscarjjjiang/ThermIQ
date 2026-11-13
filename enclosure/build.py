@@ -513,6 +513,34 @@ for s in (-1, 1):
     wp(s, rect(fan_x0 - 6, fan_x0 - 1.9, out_z0 + 2, out_z1 - 2), s * (flange_hw + 0.15))
     wp(s, rect(fan_x0 - 6, fan_x0 - 1.9, flange_z1 + 0.3, flange_z1 + 1.9), 0)
 
+# ---- fan inlet: round hole in the side wall, lined up with the fan's inlet --
+FAN_IN = ((fan_x0 + fan_x1) / 2 + P.fan_intake_off[0], (fan_z0 + fan_z1) / 2 + P.fan_intake_off[1])
+fan_ri = P.fan_intake_d / 2
+INTAKE_SIDES = {"left": (-1,), "right": (1,), "both": (-1, 1)}[P.fan_intake_side]
+FAN_RING = (fan_ri + 3.0, fan_ri + 4.2)            # decorative groove around the hole
+for s in INTAKE_SIDES:
+    wp(s, circle(*FAN_IN, fan_ri + rib, 72), s * (fan_hw + 0.3))     # collar out to the fan
+    cuts.append(prism(circle(*FAN_IN, fan_ri, 72), s * (fan_hw + 0.2), s * BIG))
+    lip = Manifold.cylinder(0.81, fan_ri, fan_ri + 0.8, 72).rotate([-90, 0, 0]) \
+        .translate([FAN_IN[0], HW - 0.8, FAN_IN[1]])
+    cuts.append(lip if s > 0 else lip.mirror([0, 1, 0]))              # 45 degree edge
+    cuts.append(prism(circle(*FAN_IN, FAN_RING[1], 72), s * (HW - 0.6), s * BIG)
+                - prism(circle(*FAN_IN, FAN_RING[0], 72), -BIG, BIG))
+    # finger guard: slanted bars like the rear slits, in the outer half of the wall
+    bars = []
+    slope = math.tan(math.radians(P.intake_angle))
+    n = P.fan_grille_bars
+    for k in range(n):
+        off = (k - (n - 1) / 2) * (2 * fan_ri / (n + 1))
+        z0, z1 = FAN_IN[1] - fan_ri - 1, FAN_IN[1] + fan_ri + 1
+        xa, xb = FAN_IN[0] + off + (z0 - FAN_IN[1]) * slope, FAN_IN[0] + off + (z1 - FAN_IN[1]) * slope
+        w = P.fan_grille_w / 2 / math.cos(math.radians(P.intake_angle))
+        bars.append(prism([(xa - w, z0), (xa + w, z0), (xb + w, z1), (xb - w, z1)],
+                          s * (HW - 1.6), s * (HW - 0.01)))
+    if bars:
+        late_add.append(union(bars) ^ prism(circle(*FAN_IN, fan_ri + 0.5, 72), -BIG, BIG))
+INLET_AREA = math.pi * fan_ri ** 2 - P.fan_grille_bars * P.fan_grille_w * 2 * fan_ri * 0.85
+
 # ---- rear bay: MOSFET (left), vibration motor (right), switch, intake -------
 ox, oz = P.mosfet_pos
 cradle(-1, xz, ox, ox + P.mosfet[0], oz, oz + P.mosfet[1], IW, P.board_standoff, 3.1)
@@ -544,7 +572,10 @@ panel = [rect(30, 31.2, 6, 46), rect(12, 13.2, 9, 43), rect(31.2, 118, 9.5, 10.7
          [(118, 9.5), (119.4, 9.5), (140.0, 46.5), (138.6, 46.5)]]
 for s in (-1, 1):
     for pl in panel:
-        cuts.append(prism(pl, s * (HW - 0.6), s * BIG))
+        groove = prism(pl, s * (HW - 0.6), s * BIG)
+        if s in INTAKE_SIDES:     # panel lines stop at the ring around the fan inlet
+            groove = groove - prism(circle(*FAN_IN, FAN_RING[0], 72), -BIG, BIG)
+        cuts.append(groove)
     for k in range(4):
         v = 64 + 9 * k
         cuts.append(prism(uv([(9, v + 6), (38, v), (38, v + 1.4), (9, v + 7.4)]),
@@ -824,7 +855,9 @@ def run_checks():
         f"({HOOD_TOP - H:.1f} above the body roof); chin bottom {-z_lo:.1f} mm below the body floor")
     say(f"IR aim angle: {math.degrees(IR_ANGLE):.1f} degrees down "
         f"(sensor {ir_r:.1f} above the barrel axis, target {ir_dist:.0f} ahead)")
-    say(f"Intake open area: {INTAKE_AREA:.0f} mm2 (need 400)")
+    say(f"Intake open area: {INTAKE_AREA:.0f} mm2 rear slits (need 400), plus a "
+        f"{P.fan_intake_d:.0f} mm fan inlet on the {P.fan_intake_side} side "
+        f"(about {INLET_AREA:.0f} mm2 open)")
     say(f"Shell screws: {len(SCREWS)} x M3 (need 7)")
     say("")
     say("Printable parts")
