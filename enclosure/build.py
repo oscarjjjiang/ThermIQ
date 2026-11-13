@@ -190,18 +190,64 @@ pd_v0 = pd_v1 - P.pd[0]
 buck_u0, buck_v0 = P.buck_uv
 buck_u1, buck_v1 = buck_u0 + P.buck[1], buck_v0 + P.buck[0]
 buck_y0 = -GI + 1.5
-ms_u0, ms_v0 = P.micro_uv
-ms_u1, ms_v1 = ms_u0 + P.micro[1], ms_v0 + P.micro[0]
-ms_y0, ms_y1 = -0.5, -0.5 + P.micro[2]
-PIV = G(*P.trig_pivot_uv)
-hub_half = P.trig_w / 2
-# The blade swings until its lower end touches the grip. That swing is sized so
-# the tang pushes the microswitch button almost flush, and no further.
-tang_tip = ms_u0 - P.micro_plunger - 0.3            # rest position of the tang tip
-tang_v = ms_v0 + 7.0                                # height of the button
-TRIG_SWING = (P.micro_plunger + 0.25) / (tang_v - P.trig_pivot_uv[1])     # radians
-blade_low_v = 82.0
-blade_gap = (blade_low_v - P.trig_pivot_uv[1]) * TRIG_SWING   # gap behind the blade tip
+
+
+# ---- ToF distance sensors ---------------------------------------------------
+def along(origin, angle_deg):
+    """Placer for a sensor whose chip face sits at origin (X, Z) and looks forward,
+    tilted angle_deg downward (negative = upward). In the sensor's own axes,
+    local z points backward along its view axis and local x points down."""
+    return lambda m: m.rotate([0, 90 - angle_deg, 0]).translate([origin[0], 0, origin[1]])
+
+
+def along_ir(m):
+    return along(IR_W, math.degrees(IR_ANGLE))(m)
+
+
+TOF_HALF = math.radians(P.tof_fov / 2 + P.tof_fov_margin)
+tb_long, tb_short, tb_pcb = P.tof_board
+TOF = {"A": ((P.tof_recess, P.tof_a_z), P.tof_a_angle),
+       "B": ((P.tof_recess, P.tof_b_z), -P.tof_b_angle)}
+
+
+def tof_pockets(name):
+    """Cut-outs for one VL53L0X. The pins run along the board's top edge."""
+    origin, ang = TOF[name]
+    place = along(origin, ang)
+    bx, by = tb_short / 2 + tol, tb_long / 2 + tol
+    cx = -P.tof_chip_off                       # board centre is above the chip
+    zf = P.tof_chip_h                          # PCB front face
+    zb = zf + tb_pcb + 0.3                     # PCB back face (with tolerance)
+    h = P.tof_recess + 6.0
+    window = Manifold.cylinder(h, 3.2 + h * math.tan(TOF_HALF + math.radians(2)), 3.2, 48) \
+        .translate([0, 0, 0.3 - h])            # cone a little wider than the view
+    parts = Manifold.cube([2 * bx - 2.4, 2 * by - 2.4, zf + 0.4], True) \
+        .translate([cx, 0, (zf - 0.4) / 2])    # chip and small parts, 1.2 mm ledges
+    slot = Manifold.cube([2 * bx, 2 * by, zb - zf], True).translate([cx, 0, (zf + zb) / 2])
+    back = Manifold.cube([2 * bx - 2.4, 2 * by - 2.4, 3.0], True) \
+        .translate([cx, 0, zb + 1.5 - 0.01])   # solder joints; 1.2 mm lips hold the PCB
+    hx = cx - tb_short / 2 + 1.3               # pin row
+    plugs = Manifold.cube([4.4, 18.0, P.tof_header_depth], True) \
+        .translate([hx, 0, zb + P.tof_header_depth / 2 - 0.01])
+    return {"window": place(window), "slot": place(slot),
+            "pockets": place(union([parts, slot, back, plugs])), "place": place,
+            "cx": cx, "zb": zb, "hx": hx}
+
+
+def tof_cone(name, length=160.0):
+    """The sensor's view, for the clearance check (starts at the chip face)."""
+    origin, ang = TOF[name]
+    r1 = 1.5 + length * math.tan(TOF_HALF)
+    return along(origin, ang)(Manifold.cylinder(length, r1, 1.5, 64).translate([0, 0, -length]))
+
+
+TA, TB = tof_pockets("A"), tof_pockets("B")
+
+
+def xz_points(m):
+    """Vertices of a solid as side-view points in CrossSection order (Z, X)."""
+    v = np.asarray(m.to_mesh().vert_properties)[:, :3]
+    return [(float(z), float(x)) for x, z in v[:, [0, 2]]]
 
 
 # ================================================================== shells ==
@@ -228,20 +274,26 @@ body_in_cs = outline(rect(wall, L - wall, wall, H - wall))
 body_out = chamfer_prism(body_cs, HW, P.body_chamfer)
 body_cav = chamfer_prism(body_in_cs, IW, P.body_chamfer - 1.0)
 
-# sensor pod on top of the front of the body
-hood_k = ir_hb + 0.1 + wall
-p_roof0 = ir_pt(0, hood_k)
-h1 = (0.0, p_roof0[1] + (0.0 - p_roof0[0]) * math.tan(IR_ANGLE))
-h2 = ir_pt(ir_t_board + 4.0, hood_k)
-h3 = (h2[0] + 6.0, h2[1])
-h4 = (h3[0] + (h3[1] - (H - 2.0)), H - 2.0)
-hood_pts = [(0.0, H - 6.0), h1, h2, h3, h4, (h4[0], H - 6.0)]
-hood_hw = ir_hw + 0.3 + wall
-hood_out = chamfer_prism(outline(hood_pts), hood_hw, 3.0)
-HOOD_TOP = h3[1]
+# sensor block on top of the front of the body: infrared sensor + ToF A.
+# Its outline is the hull of everything it holds, plus one wall thickness,
+# with a 45 degree ramp down to the roof at the back.
+ir_can_cut = along_ir(Manifold.cylinder(P.ir_can_len + 0.1, P.ir_can_d / 2 + 0.2,
+                                        P.ir_can_d / 2 + 0.2, 48).translate([0, 0, ir_t0 - 0.1]))
+ir_slot_cut = along_ir(Manifold.cube([2 * ir_hb, 2 * ir_hw, 2.2], True)
+                       .translate([0, 0, ir_t_board + 1.0]))
+held = xz_points(ir_can_cut + ir_slot_cut + TA["pockets"])
+z_hi = max(z for z, x in held)
+x_ramp = max(x for z, x in held) + z_hi - (H - 2.0)
+held += [(H - 6.0, 0.0), (H - 2.0 - wall, x_ramp), (H - 6.0, x_ramp)]
+pod_cs = CrossSection.hull_points(held).offset(wall, JoinType.Miter, 4.0) \
+    ^ outline(rect(0.0, 300.0, H - 6.0, 300.0))
+hood_hw = max(ir_hw, tb_long / 2 + tol) + wall
+hood_out = chamfer_prism(pod_cs, hood_hw, 3.0)
+HOOD_TOP = hood_out.bounding_box()[5]
+POD_END = hood_out.bounding_box()[3]
 
 # low spine along the top (stiffens the roof, gives the blaster line)
-spine = chamfer_prism(outline(rect(h4[0] - 6, 150, H - 3.0, H + 2.5)), 6.0, 1.5)
+spine = chamfer_prism(outline(rect(POD_END - 8, 150, H - 3.0, H + 2.5)), 6.0, 1.5)
 
 # grip: octagonal bar in its own tilted frame
 cf, cr_ = P.grip_chamfer + 1.0, P.grip_chamfer - 2.5
@@ -275,8 +327,62 @@ below = box(-50, 300, -BIG, BIG, -300, 0)
 junction = box(JUNC[0], JUNC[1], -GI, GI, -1, wall + 0.5)
 grip_space = (grip_cav + block_cav) ^ (below + junction)
 
-outer = union([body_out, hood_out, spine, grip_out, block_out])
-cavity = body_cav + grip_space
+# ---- lower frame: chin pod (holds ToF B), keel and the hand loop ------------
+# Everything here is hollow. The hollow is also the wire channel for ToF B:
+# chin -> keel -> down the loop -> into the front of the grip.
+chin_hw = tb_long / 2 + tol + wall
+FW, FR = P.frame_w / 2, P.frame_t / 2
+held_b = xz_points(TB["pockets"])
+z_lo = min(z for z, x in held_b) - wall
+ramp_x = P.chin_len + (P.keel_z - z_lo)            # where the 45 degree ramp meets the keel
+chin_cs = CrossSection.hull_points(
+    [(1.0, 0.0), (z_lo + 3.0, 0.0), (z_lo, 3.0), (z_lo, P.chin_len), (P.keel_z, ramp_x), (1.0, ramp_x)]
+    + held_b)
+chin_cs = chin_cs ^ outline(rect(0.0, 300.0, -300.0, 1.0))
+chin_cav0 = TB["slot"].bounding_box()[3] + 1.2       # chin is solid in front of this
+chin_cav_cs = chin_cs.offset(-wall, JoinType.Miter, 4.0) ^ outline(rect(chin_cav0, 300, -300, 300))
+
+
+def octa(x, z, r):
+    """Octagon in the side view, centred on (X, Z), r = centre to flat."""
+    return CrossSection.circle(r / C8, 8).rotate(22.5).translate([z, x])
+
+
+cz_ = P.loop_pts[-1][1]
+loop_end = (G(0.0, -cz_ / CR)[0] + 4.0, cz_)          # bar runs 4 mm into the grip front
+LOOP = list(P.loop_pts) + [loop_end]
+seg_out, seg_in = [], []
+for (xa, za), (xb, zb_) in zip(LOOP, LOOP[1:]):
+    seg_out.append(chamfer_prism(CrossSection.batch_hull([octa(xa, za, FR), octa(xb, zb_, FR)]),
+                                 FW, P.frame_chamfer))
+    seg_in.append(chamfer_prism(CrossSection.batch_hull([octa(xa, za, FR - wall), octa(xb, zb_, FR - wall)]),
+                                FW - wall, P.frame_chamfer - 1.0))
+keel_x1 = LOOP[0][0]
+keel_out = chamfer_prism(outline(rect(P.chin_len, keel_x1, P.keel_z, 1.0)), FW, P.frame_chamfer)
+keel_in = chamfer_prism(outline(rect(P.chin_len - 4.0, keel_x1, P.keel_z + wall, 1.0 - wall)),
+                        FW - wall, P.frame_chamfer - 1.0)
+
+# gusset in the inner corner of the loop, with a seam screw in it
+(bx_, bz_), (cx_, cz2), (dx_, dz_) = LOOP[-3], LOOP[-2], LOOP[-1]
+n1 = np.array([bz_ - cz2, cx_ - bx_]) / math.hypot(cx_ - bx_, bz_ - cz2)   # inward normal of the leg
+n1 = n1 if n1[0] > 0 else -n1
+n2 = np.array([0.0, 1.0])                                                   # inward normal of the bar
+bis = (n1 + n2) / np.linalg.norm(n1 + n2)
+LOOP_SCREW = (cx_ + 11.0 * bis[0], cz2 + 11.0 * bis[1])
+u_leg = np.array([bx_ - cx_, bz_ - cz2]) / math.hypot(bx_ - cx_, bz_ - cz2)
+gusset_cs = CrossSection.batch_hull([octa(*LOOP_SCREW, 5.6), octa(cx_, cz2, FR),
+                                     octa(cx_ + 16 * u_leg[0], cz2 + 16 * u_leg[1], FR),
+                                     octa(cx_ + 18.0, cz2, FR)])
+gusset = chamfer_prism(gusset_cs, FW, P.frame_chamfer)
+
+chin_out = chamfer_prism(chin_cs, chin_hw, 3.0)
+chin_cav = chamfer_prism(chin_cav_cs, chin_hw - wall, 2.0)
+frame_out = union([chin_out, keel_out, gusset] + seg_out)
+frame_cav = union([chin_cav, keel_in] + seg_in)
+CHIN_SCREW = (ramp_x - 6.0, P.keel_z - 5.0)
+
+outer = union([body_out, hood_out, spine, grip_out, block_out, frame_out])
+cavity = body_cav + grip_space + frame_cav
 shell = outer - cavity
 
 # seam outline of the cavity, used for the alignment lip
@@ -307,7 +413,8 @@ for x, z in P.body_screws:
     seam_screw(x, z)
 for u, v in P.grip_screws:
     seam_screw(*G(u, v))
-seam_screw(PIV[0], PIV[1], gap=hub_half + 0.3, seat=9.0)   # trigger pivot
+seam_screw(*LOOP_SCREW)                                    # loop corner
+seam_screw(*CHIN_SCREW)                                    # chin pod
 both(rect(184.5, L - wall + 0.1, wall - 0.1, 6.0))         # fills the corner behind the rear screw
 
 
@@ -352,22 +459,21 @@ both(rect(clamp_x0 + 1.5, clamp_x0 + 3.1, wall, AZ + 9))                   # sad
 both(rect(clamp_x1 - 3.1, clamp_x1 - 1.5, wall, AZ + 9))
 cuts.append(oct_x(clamp_x0 - 0.15, clamp_x1 + 0.15, clamp_r + 0.15))
 
-# ---- sensor pod pockets -----------------------------------------------------
-def along_ir(m):
-    return m.rotate([0, 90 - math.degrees(IR_ANGLE), 0]).translate([IR_W[0], 0, IR_W[1]])
-
-
+# ---- sensor block pockets: infrared sensor and ToF A --------------------------
 cuts.append(along_ir(Manifold.cylinder(ir_t0 + 4.0, P.ir_window_d / 2, P.ir_window_d / 2, 48)
                      .translate([0, 0, -4.0])))                            # window
-cuts.append(along_ir(Manifold.cylinder(P.ir_can_len + 0.1, P.ir_can_d / 2 + 0.2,
-                                       P.ir_can_d / 2 + 0.2, 48).translate([0, 0, ir_t0 - 0.1])))
-cuts.append(along_ir(Manifold.cube([2 * ir_hb, 2 * ir_hw, 2.2], True)
-                     .translate([0, 0, ir_t_board + 1.0])))                # board slot
+cuts += [ir_can_cut, ir_slot_cut]
+# wire room: everything inside the block that lies behind the infrared board,
+# open down into the body. ToF A's plug pocket runs back into it.
 t_ch = ir_t_board + 2.1
-q2 = ir_pt(t_ch, -(ir_hb - 1.0))
-chamber = [ir_pt(t_ch, ir_hb - 1.0), q2, (q2[0] + 0.5, H - wall - 2.0),
-           (h4[0] - 6.0, H - wall - 2.0), (h4[0] - 6.0, H + 0.5), (h3[0] - 0.5, h3[1] - 3.4)]
-cuts.append(prism(chamber, -(ir_hw - 1.3), ir_hw - 1.3))                   # wire room
+behind = outline([ir_pt(t_ch, -200), ir_pt(t_ch, 200), ir_pt(t_ch + 300, 200), ir_pt(t_ch + 300, -200)])
+chamber_cs = (pod_cs.offset(-wall, JoinType.Miter, 4.0) ^ behind) \
+    + (outline(rect(18.0, POD_END - 10.0, H - wall - 2.0, H + 0.5)) ^ behind)
+cuts.append(push(chamber_cs, -(ir_hw - 1.3), ir_hw - 1.3))
+cuts += [TA["window"], TA["pockets"]]
+
+# ---- chin pockets: ToF B --------------------------------------------------------
+cuts += [TB["window"], TB["pockets"]]
 
 # ---- fuse bay ---------------------------------------------------------------
 addB.append(prism(rect(bay_x0, bay_x1, AZ - bay_or, AZ + bay_or), -BIG, BIG))
@@ -416,9 +522,13 @@ cradle(1, xz, vx, vx + P.vib[0], vz, vz + P.vib[1], IW, 0.0, 5.0)
 wp(-1, rect(vx + 5, vx + 17, vz + 17, vz + 19.4), IW - P.vib[2] - tol)    # press fin
 
 sw0, sw1 = P.switch_z - P.switch_h / 2, P.switch_z + P.switch_h / 2
-cuts.append(box(L - wall - 1.2, L + 0.1, -P.switch_w / 2, P.switch_w / 2, sw0, sw1))
-cuts.append(box(L - (wall - P.switch_panel_t), L + 0.1,
-                -P.switch_w / 2 - 2, P.switch_w / 2 + 2, sw0 - 2, sw1 + 2))
+if P.switch_kind == "toggle":       # round bushing hole, nut on the outside
+    cuts.append(Manifold.cylinder(wall + 2.0, P.toggle_hole_d / 2, P.toggle_hole_d / 2, 40)
+                .rotate([0, 90, 0]).translate([L - wall - 1.2, 0, P.switch_z]))
+else:                               # KCD1 snap-in rocker
+    cuts.append(box(L - wall - 1.2, L + 0.1, -P.switch_w / 2, P.switch_w / 2, sw0, sw1))
+    cuts.append(box(L - (wall - P.switch_panel_t), L + 0.1,
+                    -P.switch_w / 2 - 2, P.switch_w / 2 + 2, sw0 - 2, sw1 + 2))
 
 slant = (P.intake_z1 - P.intake_z0) * math.tan(math.radians(P.intake_angle))
 for i in range(P.intake_n):
@@ -470,7 +580,7 @@ lipc = rounded(cw, ch, 1.5).extrude(0.8, 0, 0.0, ((cw + 1.6) / cw, (ch + 1.6) / 
 notch = Manifold.cube([2.2, 4.0, 4.6]).translate([d - 2.0, -2.0, -usb_v - cw / 2 - 4.4])
 cuts += [to_grip(port), to_grip(cbore), to_grip(lipc), to_grip(notch)]      # notch = finger room under the tab
 
-# ---- lower grip: buck (left), PD board (right, heel), trigger ---------------
+# ---- lower grip: buck (left), PD board (right, heel) -------------------------
 cradle(-1, uv, buck_u0, buck_u1, buck_v0, buck_v1, GI, 1.5, 3.1)
 wp(1, uv_rect(24, 26.4, 70, 78), buck_y0 + P.buck[2] + tol)               # hold-down
 
@@ -498,18 +608,6 @@ cuts.append(to_grip(rounded(uw, uh, 1.5).extrude(ud + 0.2).translate([P.pd_u, P.
 cuts.append(to_grip(rounded(uw + 1.6, uh + 1.6, 2.0)
                     .extrude(0.8, 0, 0.0, (uw / (uw + 1.6), uh / (uh + 1.6)))
                     .translate([P.pd_u, P.pd_y, -P.grip_len - 0.01])))
-
-# trigger: slot under the block, slot in the grip front, microswitch, spring
-cuts.append(prism(uv_rect(-10.9, -1.9, bb - wall - 1.2, bb + 0.6), -hub_half - 0.4, hub_half + 0.4))
-cuts.append(prism(uv_rect(-0.2, wall + 1.2, ms_v0 + 2.5, ms_v0 + 12.0), -2.2, 4.5))
-wp(1, uv_rect(ms_u0, ms_u1, ms_v0, ms_v1), ms_y1 + 0.15)                  # pedestal
-for hv in (-P.micro_hole_pitch / 2, P.micro_hole_pitch / 2):
-    cx, cz = G(ms_u1 - 2.9, (ms_v0 + ms_v1) / 2 + hv)
-    wp(1, circle(cx, cz, P.micro_hole_d / 2 - 0.1, 20), ms_y0 + 0.1)      # pins
-wp(-1, uv_rect(ms_u0 + 0.3, ms_u0 + 2.3, ms_v0 + 3, ms_v0 + 13), ms_y0 - tol)
-both(uv_rect(wall - 0.5, 5.8, P.spring_v - 3.5, P.spring_v + 3.5))        # spring pad
-cuts.append(to_grip(Manifold.cylinder(4.2, P.spring_d / 2, P.spring_d / 2, 32)
-                    .rotate([0, 90, 0]).translate([-0.2, 0, -P.spring_v])))
 
 # ---- put the two shells together -------------------------------------------
 half_L = box(-100, 320, -BIG, 0, -300, 150)
@@ -604,21 +702,6 @@ def make_clamp():
     return m - cyl_y((clamp_x0 + clamp_x1) / 2, AZ + clamp_r + 4.8, 1.7, -7, 7)
 
 
-# ---- trigger blade -----------------------------------------------------------
-def make_trigger():
-    pu, pv = P.trig_pivot_uv
-    g = blade_gap
-    blade = [(pu - 3.5, pv + 1.0), (pu + 3.5, pv + 1.0), (-3.5, 56), (-g, blade_low_v),
-             (-g - 3.2, 84.5), (-g - 8.2, 82.5), (-13.2, 60), (pu - 3.5, 52)]
-    m = prism(uv(blade), -hub_half, hub_half) + prism(circle(PIV[0], PIV[1], 3.2), -hub_half, hub_half)
-    tang = [(-4.2, tang_v - 3), (tang_tip, tang_v - 2), (tang_tip, tang_v + 2), (-4.2, tang_v + 3)]
-    m = m + prism(uv(tang), -0.5, 4.0)
-    edge = -3.5 + (3.5 - g) * (P.spring_v - 56) / (blade_low_v - 56)     # blade rear edge here
-    seat = to_grip(Manifold.cylinder(2.5, P.spring_d / 2, P.spring_d / 2, 32)
-                   .rotate([0, 90, 0]).translate([edge - 1.5, 0, -P.spring_v]))     # spring seat
-    return m - seat - cyl_y(PIV[0], PIV[1], 1.65, -10, 10)
-
-
 # ---- small parts -------------------------------------------------------------
 def make_pd_bar():
     m = prism(uv_rect(P.pd_u - 12.3, P.pd_u + 12.3, PD_BAR_V[0], PD_BAR_V[1]), pd_sock - 2.5, pd_sock)
@@ -652,28 +735,29 @@ def make_led_back():
 shroud = make_shroud()
 duct = make_duct()
 clamp = make_clamp()
-trigger = make_trigger()
 pd_bar = make_pd_bar()
 port_plug = make_port_plug()
 
 PARTS = {
     "left_shell": left_shell, "right_shell": right_shell, "muzzle_shroud": shroud,
-    "fan_duct": duct, "barrel_clamp_ring": clamp, "trigger_blade": trigger,
+    "fan_duct": duct, "barrel_clamp_ring": clamp,
     "pd_clamp_bar": pd_bar, "data_port_plug": port_plug, "led_back_ring": make_led_back(),
 }
 COLORS = {
     "left_shell": (0.27, 0.29, 0.32), "right_shell": (0.33, 0.35, 0.38),
     "muzzle_shroud": (0.86, 0.84, 0.78), "fan_duct": (0.55, 0.60, 0.66),
-    "barrel_clamp_ring": (0.72, 0.68, 0.60), "trigger_blade": (0.98, 0.45, 0.10),
+    "barrel_clamp_ring": (0.72, 0.68, 0.60),
     "pd_clamp_bar": (0.98, 0.45, 0.10), "data_port_plug": (0.98, 0.45, 0.10),
     "led_back_ring": (0.86, 0.84, 0.78),
 }
 # how each part is turned so its flat side lies on the print bed
 PRINT_ROT = {
     "left_shell": [90, 0, 0], "right_shell": [-90, 0, 0], "muzzle_shroud": [0, -90, 0],
-    "fan_duct": [0, 90, 0], "barrel_clamp_ring": [0, 90, 0], "trigger_blade": [-90, 0, 0],
+    "fan_duct": [0, 90, 0], "barrel_clamp_ring": [0, 90, 0],
     "pd_clamp_bar": [-90, 0, 0], "data_port_plug": None, "led_back_ring": [0, 90, 0],
 }
+CONES = {"ToF A view": (tof_cone("A"), (0.98, 0.80, 0.30)),
+         "ToF B view": (tof_cone("B"), (0.98, 0.80, 0.30))}
 
 
 # ============================ the bought parts, as simple blocks (for checks) ==
@@ -715,11 +799,12 @@ def components():
         us = rack_u0 + i * (wago_u + 1.2) + tol / 2
         c[f"Wago {i + 1}"] = (prism(uv_rect(us, us + P.wago[1], wv0 + tol / 2, wv0 + tol / 2 + P.wago[0]),
                                     wago_y, wago_y + P.wago[2]), (0.95, 0.60, 0.15))
-    ms = prism(uv_rect(ms_u0, ms_u1, ms_v0, ms_v1), ms_y0, ms_y1)
-    for hv in (-P.micro_hole_pitch / 2, P.micro_hole_pitch / 2):      # its two mounting holes
-        cx, cz = G(ms_u1 - 2.9, (ms_v0 + ms_v1) / 2 + hv)
-        ms = ms - cyl_y(cx, cz, P.micro_hole_d / 2, -5, 10)
-    c["microswitch"] = (ms, (0.1, 0.1, 0.1))
+    for name, T in (("ToF A", TA), ("ToF B", TB)):
+        zf = P.tof_chip_h
+        pcb = Manifold.cube([tb_short, tb_long, tb_pcb], True).translate([T["cx"], 0, zf + 0.15 + tb_pcb / 2])
+        chip = Manifold.cube([2.4, 4.4, zf], True).translate([0, 0, zf / 2 + 0.1])
+        plugs = Manifold.cube([2.6, 15.3, 14.0], True).translate([T["hx"], 0, T["zb"] + 7.2])
+        c[name] = (T["place"](pcb + chip + plugs), (0.55, 0.25, 0.75))
     return c
 
 
@@ -735,8 +820,8 @@ def run_checks():
     bb_all = union(list(PARTS.values())).bounding_box()
     say(f"Overall size (X, Y, Z): {bb_all[3] - bb_all[0]:.0f} x {bb_all[4] - bb_all[1]:.0f} "
         f"x {bb_all[5] - bb_all[2]:.0f} mm")
-    say(f"Sensor pod top: {HOOD_TOP:.1f} mm above the body floor "
-        f"({HOOD_TOP - H:.1f} above the body roof)")
+    say(f"Sensor block top: {HOOD_TOP:.1f} mm above the body floor "
+        f"({HOOD_TOP - H:.1f} above the body roof); chin bottom {-z_lo:.1f} mm below the body floor")
     say(f"IR aim angle: {math.degrees(IR_ANGLE):.1f} degrees down "
         f"(sensor {ir_r:.1f} above the barrel axis, target {ir_dist:.0f} ahead)")
     say(f"Intake open area: {INTAKE_AREA:.0f} mm2 (need 400)")
@@ -794,11 +879,34 @@ def run_checks():
     if hits == 0:
         say("  none")
     say("")
-    say("Trigger: swing %.1f degrees, blade tip travels %.1f mm" % (math.degrees(TRIG_SWING), blade_gap))
-    for label, ang in (("released", 0.0), ("pressed", -math.degrees(TRIG_SWING))):
-        t = trigger.translate([-PIV[0], 0, -PIV[1]]).rotate([0, ang, 0]).translate([PIV[0], 0, PIV[1]])
-        v = sum((t ^ PARTS[n]).volume() for n in ("left_shell", "right_shell"))
-        say(f"  {label}: {'clear of the shells' if v < 1.0 else '!! rubs the shells by %.0f mm3' % v}")
+    say("ToF view cones (%.1f deg wide incl. margin): plastic or metal inside them (must be none)"
+        % (2 * math.degrees(TOF_HALF)))
+    clear = True
+    for cname, (cone, _) in CONES.items():
+        for pname, pm in list(PARTS.items()) + [("barrel", COMPONENTS["barrel"][0])]:
+            v = (cone ^ pm).volume()
+            if v > 0.5:
+                clear = False
+                say(f"  !! {cname} hits {pname} ({v:.0f} mm3)")
+    if clear:
+        say("  none - both sensors see past the shroud")
+    say("")
+    say("ToF geometry, for the firmware (flat surface square to the barrel,")
+    say("d = distance from the nozzle tip):")
+    reach = P.barrel_protrude + P.tof_recess
+    for name, ((x0, z0), ang) in TOF.items():
+        a = math.radians(abs(ang))
+        side = "above" if z0 > AZ else "below"
+        spot = abs(z0 - AZ) - (reach + 30.0) * math.tan(a)
+        say(f"  ToF {name}: {abs(z0 - AZ):.1f} mm {side} the barrel axis, tilted {abs(ang):.0f} deg "
+            f"toward it. reading = (d + {reach:.1f}) / {math.cos(a):.3f}")
+        say(f"           at d = 30 it looks at a {2 * (reach + 30) * math.tan(TOF_HALF):.0f} mm patch "
+            f"centred {spot:.0f} mm {side} the hot spot; d = 20 mm reads {(20 + reach) / math.cos(a):.0f} mm")
+    say("")
+    say("Hand loop: front leg %.0f mm behind the front face; bottom bar meets the grip "
+        "%.0f mm down its front edge" % (P.loop_pts[0][0], -loop_end[1] / CR))
+    say("  finger room on the grip front between the receiver block and the loop bar: %.0f mm"
+        % ((-loop_end[1] - FR) / CR - P.block_bottom))
     say("")
     say("Overhangs steeper than 45 degrees, in print position (area that needs support)")
     for name, m in PARTS.items():
@@ -859,5 +967,5 @@ if __name__ == "__main__":
         f.write(report + "\n")
     if "--no-render" not in sys.argv:
         import views
-        views.make_all(PARTS, COMPONENTS, COLORS, OUT)
+        views.make_all(PARTS, COMPONENTS, COLORS, OUT, cones=CONES)
     print("\nDone. Files are in", OUT)

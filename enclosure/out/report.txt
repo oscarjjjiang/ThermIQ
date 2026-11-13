@@ -1,22 +1,21 @@
 PrintBarber Air enclosure - build report
 ============================================================
-Overall size (X, Y, Z): 264 x 54 x 185 mm
-Sensor pod top: 71.4 mm above the body floor (19.4 above the body roof)
+Overall size (X, Y, Z): 264 x 54 x 194 mm
+Sensor block top: 81.0 mm above the body floor (29.0 above the body roof); chin bottom 23.7 mm below the body floor
 IR aim angle: 21.5 degrees down (sensor 35.5 above the barrel axis, target 90 ahead)
 Intake open area: 476 mm2 (need 400)
-Shell screws: 12 x M3 (need 7)
+Shell screws: 14 x M3 (need 7)
 
 Printable parts
-  left_shell          208.7 x  25.5 x  184.6 mm   102.8 cm3  pieces=1  ok
-  right_shell         208.7 x  24.0 x  184.6 mm   102.0 cm3  pieces=1  ok
+  left_shell          208.7 x  25.5 x  194.2 mm   126.9 cm3  pieces=1  ok
+  right_shell         208.7 x  24.0 x  194.2 mm   124.5 cm3  pieces=1  ok
   muzzle_shroud        59.4 x  53.8 x   53.8 mm    15.2 cm3  pieces=1  ok
   fan_duct             26.5 x  24.0 x   25.0 mm     3.0 cm3  pieces=1  ok
   barrel_clamp_ring    13.0 x  30.0 x   39.0 mm     8.1 cm3  pieces=1  ok
-  trigger_blade        19.8 x   8.0 x   38.8 mm     2.7 cm3  pieces=1  ok
   pd_clamp_bar         25.3 x   2.5 x   12.2 mm     0.3 cm3  pieces=1  ok
   data_port_plug        9.1 x   7.7 x   15.1 mm     0.2 cm3  pieces=1  ok
   led_back_ring         1.2 x  50.2 x   50.2 mm     1.1 cm3  pieces=1  ok
-  plastic if printed solid: 236 cm3 = about 252 g in ASA (real prints with infill weigh less)
+  plastic if printed solid: 279 cm3 = about 299 g in ASA (real prints with infill weigh less)
 
 Hot zone: plastic within 6.5 mm of the bare barrel (must be none)
   none - every part keeps 6 mm or more
@@ -24,17 +23,25 @@ Hot zone: plastic within 6.5 mm of the bare barrel (must be none)
 Collisions between bought parts and printed parts (should be none)
   none
 
-Trigger: swing 4.5 degrees, blade tip travels 2.7 mm
-  released: clear of the shells
-  pressed: clear of the shells
+ToF view cones (28.0 deg wide incl. margin): plastic or metal inside them (must be none)
+  none - both sensors see past the shroud
+
+ToF geometry, for the firmware (flat surface square to the barrel,
+d = distance from the nozzle tip):
+  ToF A: 48.0 mm above the barrel axis, tilted 10 deg toward it. reading = (d + 62.6) / 0.985
+           at d = 30 it looks at a 46 mm patch centred 32 mm above the hot spot; d = 20 mm reads 84 mm
+  ToF B: 36.5 mm below the barrel axis, tilted 4 deg toward it. reading = (d + 62.6) / 0.998
+           at d = 30 it looks at a 46 mm patch centred 30 mm below the hot spot; d = 20 mm reads 83 mm
+
+Hand loop: front leg 73 mm behind the front face; bottom bar meets the grip 101 mm down its front edge
+  finger room on the grip front between the receiver block and the loop bar: 43 mm
 
 Overhangs steeper than 45 degrees, in print position (area that needs support)
-  left_shell            6504 mm2
-  right_shell           6225 mm2
+  left_shell            8777 mm2
+  right_shell           8494 mm2
   muzzle_shroud          291 mm2
   fan_duct                 0 mm2
   barrel_clamp_ring       24 mm2
-  trigger_blade            6 mm2
   pd_clamp_bar             0 mm2
   data_port_plug           0 mm2
   led_back_ring            0 mm2

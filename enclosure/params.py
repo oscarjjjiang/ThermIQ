@@ -99,7 +99,9 @@ mosfet_pos = (136.0, 13.0)  # left wall, behind the fan
 vib_pos = (136.0, 15.0)    # right wall, pressed against the shell
 board_standoff = 2.0
 
-# ------------------------------------------------------------ rocker switch
+# --------------------------------------------- rear switch (the only switch)
+switch_kind = "rocker"     # "rocker": KCD1 snap-in cut-out   "toggle": round hole
+toggle_hole_d = 6.2        # [MEASURE] bushing thread + 0.2, used when switch_kind = "toggle"
 switch_w = 15.0            # KCD1 cut-out, across the gun
 switch_h = 21.0
 switch_z = 34.0            # centre height on the rear face
@@ -139,11 +141,6 @@ pd_y = 5.5                 # socket centre, off the seam toward the right
 pd_socket_h = 3.2
 wago = (20.0, 19.0, 8.5)
 wago_v = 3.0
-micro = (20.0, 10.0, 6.5)      # trigger microswitch (length, height, width)
-micro_uv = (6.2, 59.0)
-micro_hole_pitch = 9.5     # [MEASURE] between its two mounting holes
-micro_hole_d = 2.3         # [MEASURE]
-micro_plunger = 1.2        # [MEASURE] how far the button stands above the body
 
 # -------------------------------------------------------------- cable ports
 usbc_slot = (9.5, 3.6, 1.5)      # power port: width, height, corner radius
@@ -151,11 +148,31 @@ usbc_cbore = (13.0, 7.5, 2.0)    # width, height, depth
 musb_slot = (8.5, 3.5)           # data port
 musb_cbore = (12.0, 8.0, 2.0)
 
-# ------------------------------------------------------------------ trigger
-trig_pivot_uv = (-7.0, 47.4)
-trig_w = 8.0               # blade width where the finger sits
-spring_d = 5.2             # pocket for a 4.5 mm compression spring
-spring_v = 78.0
+# ------------------------------------------- ToF distance sensors (2 x VL53L0X)
+# ToF A sits in the sensor block on top (above the infrared window), ToF B in
+# the chin under the body. Both look past the muzzle shroud: their view cones
+# must not touch it, or they would measure the shroud instead of the part.
+tof_board = (25.0, 10.7, 1.6)   # [MEASURE] long side (across the gun), short side, PCB
+tof_chip_off = 2.0         # [MEASURE] sensor chip centre to board centre, away from the pins
+tof_chip_h = 1.0           # chip height above the PCB
+tof_fov = 25.0             # VL53L0X full view cone, degrees
+tof_fov_margin = 1.5       # extra degrees on each side kept free of plastic
+tof_recess = 2.6           # chip face sits this far behind the front face
+tof_header_depth = 16.0    # room behind the pins for Dupont plugs
+tof_a_z = 67.0             # ToF A chip centre height (barrel axis is at axis_z)
+tof_a_angle = 10.0         # ToF A tilted this many degrees down, toward the axis
+tof_b_z = -17.5            # ToF B chip centre height
+tof_b_angle = 4.0          # ToF B tilted this many degrees up, toward the axis
+
+# ---------------------------------- lower frame: chin pod, keel and hand loop
+chin_len = 24.0            # chin pod (holds ToF B) length behind the front face
+keel_z = -12.0             # underside of the keel between the chin and the loop
+frame_w = 22.0             # width of keel and loop
+frame_t = 12.0             # loop bar thickness, side view
+frame_chamfer = 3.0
+# loop centre line (X, Z): top of the front leg, bottom of the leg, corner.
+# The bottom bar runs straight back from the corner into the front of the grip.
+loop_pts = [(73.0, -4.0), (79.0, -70.0), (99.0, -98.0)]
 
 # ----------------------------------------------------------------- fasteners
 insert_d = 4.2             # M3 heat-set insert hole
@@ -170,5 +187,5 @@ pilot_m25 = 2.1            # self-tapping hole for M2.5 board screws
 # screw positions.  body: (X, Z)   grip: (u, v)
 body_screws = [(9.0, 42.5), (34.0, 6.2), (64.0, 6.2), (87.4, 45.4),
                (137.0, 45.9), (176.5, 17.5), (185.0, 6.0)]
-grip_screws = [(4.8, 88.0), (4.8, 110.6), (41.2, 57.0), (41.2, 110.6)]
-# plus one more: the trigger pivot screw at trig_pivot_uv
+grip_screws = [(4.8, 88.0), (4.8, 110.6), (41.2, 57.0), (41.2, 110.6), (-7.0, 48.6)]
+# plus two in the lower frame (chin pod and loop corner), placed by build.py

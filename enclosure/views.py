@@ -138,13 +138,15 @@ def _centre(m):
     return ((b[0] + b[3]) / 2, (b[1] + b[4]) / 2, (b[2] + b[5]) / 2)
 
 
-def make_all(parts, comps, colors, out_dir):
+def make_all(parts, comps, colors, out_dir, cones=None):
     os.makedirs(out_dir, exist_ok=True)
     P = [(parts[n], colors[n]) for n in parts]
     C = [(m, col) for m, col in comps.values()]
 
     render(P + C, (-0.55, -0.62, 0.42), os.path.join(out_dir, "view_assembled.png"),
            title="PrintBarber Air - assembled")
+    render(P + C, (-1.0, -0.42, 0.30), os.path.join(out_dir, "view_front.png"),
+           title="Front view (IR window, ToF A above it, ToF B in the chin)")
     render(P + C, (0.0, -1.0, 0.0), os.path.join(out_dir, "view_side.png"),
            title="Side view (left side, muzzle to the left)")
     render(P + C, (0.62, 0.55, 0.40), os.path.join(out_dir, "view_rear.png"),
@@ -152,7 +154,7 @@ def make_all(parts, comps, colors, out_dir):
 
     # exploded: shells slide apart sideways, shroud forward, small parts out
     move = {"left_shell": (0, -95, 0), "right_shell": (0, 95, 0), "muzzle_shroud": (-75, 0, 0),
-            "barrel_clamp_ring": (0, 0, 0), "fan_duct": (0, 0, 0), "trigger_blade": (-30, 0, -25),
+            "barrel_clamp_ring": (0, 0, 0), "fan_duct": (0, 0, 0),
             "pd_clamp_bar": (0, -35, -30), "data_port_plug": (40, 0, 0),
             "led_back_ring": (-22, 0, 0)}
     ex = [(parts[n].translate(list(move.get(n, (0, 0, 0)))), colors[n]) for n in parts]
@@ -180,6 +182,19 @@ def make_all(parts, comps, colors, out_dir):
             cx, cy, cz = _centre(h)
             labels.append((cname, (cx, 0.0, cz)))
         render(items, cam, os.path.join(out_dir, name), width=2000, title=ttl, labels=labels)
+
+    # the ToF view cones next to the shroud, cut at the centre plane
+    if cones:
+        items = [(half(parts[n], False), colors[n]) for n in parts]
+        items += [(half(m, False), col) for m, col in comps.values()]
+        labels = []
+        for cname, (m, col) in cones.items():
+            h = half(m, False).trim_by_plane([1.0, 0, 0], -150.0)
+            items.append((h, col))
+            cx, cy, cz = _centre(h)
+            labels.append((cname, (cx - 25, 0.0, cz)))
+        render(items, (0, -1, 0), os.path.join(out_dir, "section_tof_views.png"), width=2000,
+               title="ToF view cones (yellow, 28 deg incl. margin) clear the shroud", labels=labels)
 
     # the shells on their own, open side up, as they sit while you fit the parts
     for n, cam in (("left_shell", (-0.25, 0.80, 0.55)), ("right_shell", (-0.25, -0.80, 0.55))):
