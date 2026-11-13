@@ -18,3 +18,11 @@ logs/*
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# ml/ pipeline: synthetic data and window caches can be regenerated
+# (ml/demo_synthetic.bat). ml/data/raw/ (your real recordings) IS kept in git.
+ml/data/synthetic/
+ml/data/processed/
+ml/data/raw/*.bak
+ml/models/mlp.joblib
+ml/models/synthetic/mlp.joblib

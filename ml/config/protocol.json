@@ -1,0 +1,19 @@
+{
+  "_help": "Guided recording protocol. Edit freely. label: SWEEP, HOVER, STILL or UNLABELLED. 'repeat' makes N copies of a step. If 'shuffle' is true the steps are put in random order (the calibration step always stays first). A rest gap (labelled UNLABELLED) is inserted between steps.",
+  "countdown_s": 3,
+  "rest_s": 10,
+  "rest_instruction": "REST - relax, shake out your hand. Next step coming up.",
+  "shuffle": true,
+  "steps": [
+    {"name": "calibrate", "label": "UNLABELLED", "duration_s": 5, "repeat": 1, "tag": "calib", "keep_first": true,
+     "instruction": "Put the gun DOWN on the bench and don't touch it (sensor calibration)."},
+    {"name": "sweep", "label": "SWEEP", "duration_s": 60, "repeat": 4, "tag": "",
+     "instruction": "SWEEP: move the nozzle across the print like you are removing stringing. Vary speed and direction."},
+    {"name": "hover", "label": "HOVER", "duration_s": 60, "repeat": 4, "tag": "",
+     "instruction": "HOVER: hold the gun still in your hand over one spot of the print."},
+    {"name": "still", "label": "STILL", "duration_s": 60, "repeat": 4, "tag": "",
+     "instruction": "STILL: put the gun down on the bench and let go."},
+    {"name": "slow_slide", "label": "SWEEP", "duration_s": 90, "repeat": 1, "tag": "slow_slide",
+     "instruction": "SLOW STRAIGHT SLIDE: slide your whole arm slowly and smoothly along the print. Keep your wrist locked (no rotation)."}
+  ]
+}

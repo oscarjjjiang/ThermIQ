@@ -8,6 +8,11 @@ heater is cut and the fan blows cool air.
 streams CSV to the laptop. **The heater is never switched on.** The laptop
 tools record motion and tune the pause detector before any heater exists.
 
+> **New: SWEEP / HOVER / STILL neural-network classifier** (data logger,
+> training, Pico export) lives in its own folder **[ml/](ml/README.md)**.
+> It is separate from the still / shake / move decision-tree classifier
+> described below, which stays as the backup.
+
 ```
 firmware/          code that runs on the Pico (copied to the Pico's root)
   boot.py          runs first on every start: forces all power outputs OFF
