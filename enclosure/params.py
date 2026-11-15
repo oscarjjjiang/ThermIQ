@@ -101,6 +101,7 @@ relay = (50.0, 26.0, 19.0)
 mosfet = (34.0, 17.0, 12.0)
 mpu = (21.0, 16.0, 3.0)
 vib = (22.0, 20.0, 8.0)
+vib_extra = 0.5            # its pocket is this much bigger than the module, each way
 relay_x = 30.0             # relay lies flat on top of the fuse bay
 mpu_pos = (61.0, 30.5)     # (X, Z) of the board's front-bottom corner, left wall
 mosfet_uv = (15.0, 52.5)   # in the lower grip, right wall: (u, v) of its front-top corner,
@@ -109,11 +110,16 @@ vib_pos = (136.0, 15.0)    # right wall, pressed against the shell
 board_standoff = 2.0
 
 # --------------------------------------------- rear switch (the only switch)
-switch_kind = "rocker"     # "rocker": KCD1 snap-in cut-out   "toggle": round hole
-toggle_hole_d = 6.2        # [MEASURE] bushing thread + 0.2, used when switch_kind = "toggle"
+switch_kind = "toggle"     # "rocker": KCD1 snap-in cut-out   "toggle": round hole
+# Toggle switch KN3C-101 (Joinfworld, with boot cover): M12 threaded bushing,
+# fixed with the boot's nut outside and a nut + washer inside.
+toggle_hole_d = 12.2       # [MEASURE] bushing thread 12 mm + 0.2
+toggle_body = (30.0, 20.0, 34.0)   # [MEASURE] height (lever moves up/down), width,
+                                   # depth behind the panel incl. screw terminals
+toggle_nut_gap = 3.0       # inside nut + washer between the panel and the body
 switch_w = 15.0            # KCD1 cut-out, across the gun
 switch_h = 21.0
-switch_z = 34.0            # centre height on the rear face
+switch_z = 33.4            # centre height on the rear face
 switch_panel_t = 2.0       # wall thickness left at the cut-out (1.5 - 2)
 switch_depth = 24.0        # switch body plus terminals behind the panel
 
@@ -141,7 +147,8 @@ grip_len = 118.0           # brief asked for 105 - see README for why
 grip_w = 34.0
 grip_d = 46.0              # brief asked for 42 - see README for why
 grip_chamfer = 6.0
-block_front = -24.0        # receiver block: front face, in u (in front of grip)
+block_front = -39.5        # receiver block: front face, in u (in front of grip);
+                           # long enough to hold four standing Wagos in front of the Pico
 block_bottom = 52.4        # receiver block: underside, in v
 
 # ---------------------------------------------------------- boards in the grip
@@ -161,8 +168,22 @@ pd = (25.0, 12.0, 5.0)         # USB-C PD trigger board
 pd_u = 23.0                # centre of the board, front-to-back
 pd_y = 5.5                 # socket centre, off the seam toward the right
 pd_socket_h = 3.2
-wago = (20.0, 19.0, 8.5)
-wago_v = 12.0             # rack top edge, low enough that the rear Wago stays under the body floor
+# Wago 221 lever connectors: length (the way the wires go in) and thickness,
+# and width for each size (2-, 3- and 5-way).
+wago_len = 20.2            # [MEASURE]
+wago_h = 8.5               # [MEASURE]
+wago_w = {2: 13.1, 3: 18.7, 5: 29.8}   # [MEASURE]
+# One entry per connector: (ways, how it sits, u, v of the pocket's front-top
+# corner). Wires always go in from the open side of the pocket.
+#   "flat":     lies against the right wall (widened side), wires in from below
+#   "stand_dn": stands across the gun in the front of the receiver block,
+#               wires in from below
+#   "stand_up": the same, wires in from above; the two rows share the gap
+#               between them for wiring
+wagos = [(5, "stand_dn", -35.0, -4.0), (5, "stand_dn", -25.0, -4.0),
+         (5, "stand_up", -35.0, 24.3), (5, "stand_up", -25.0, 24.3),
+         (5, "flat", -14.0, 4.5), (3, "flat", 17.3, 9.8)]
+wago_rib = 1.2             # walls between Wago pockets
 
 # -------------------------------------------------------------- cable ports
 usbc_slot = (9.5, 3.6, 1.5)      # power port: width, height, corner radius
@@ -208,6 +229,6 @@ pilot_m25 = 2.1            # self-tapping hole for M2.5 board screws
 
 # screw positions.  body: (X, Z)   grip: (u, v)
 body_screws = [(9.0, 46.0), (34.0, 6.2), (64.0, 6.2), (87.4, 45.4),
-               (137.0, 45.9), (176.5, 17.5), (185.0, 6.0)]
+               (137.0, 45.9), (185.0, 6.0)]
 grip_screws = [(4.8, 88.0), (4.8, 110.6), (41.2, 57.0), (41.2, 110.6), (-7.0, 48.6)]
 # plus two in the lower frame (chin pod and loop corner), placed by build.py

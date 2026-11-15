@@ -447,7 +447,7 @@ both(rect(184.5, L - wall + 0.1, wall - 0.1, 6.0))         # fills the corner be
 
 
 # ---- board pockets ----------------------------------------------------------
-def cradle(side, frame, a0, a1, b0, b1, wall_y, standoff, post_h, holes=None):
+def cradle(side, frame, a0, a1, b0, b1, wall_y, standoff, post_h, holes=None, extra=0.0):
     """Four corner posts that locate a board lying parallel to a side wall.
 
     The board rests on a ledge 'standoff' above the wall and drops in from the
@@ -455,7 +455,7 @@ def cradle(side, frame, a0, a1, b0, b1, wall_y, standoff, post_h, holes=None):
     """
     y_ledge = side * (wall_y - standoff)
     y_post = side * (wall_y - standoff - post_h)
-    o1, o0, inn_ = tol + rib, tol, 4.5
+    o1, o0, inn_ = tol + rib + extra / 2, tol + extra / 2, 4.5
     for ca, sa in ((a0, 1), (a1, -1)):
         for cb, sb in ((b0, 1), (b1, -1)):
             arm_a = rect(ca - sa * o1, ca - sa * o0, cb - sb * o1, cb + sb * inn_)
@@ -578,8 +578,8 @@ INLET_AREA = math.pi * fan_ri ** 2 - P.fan_grille_bars * P.fan_grille_w * 2 * fa
 
 # ---- rear bay: vibration motor (right), switch, intake ----------------------
 vx, vz = P.vib_pos
-cradle(1, xz, vx, vx + P.vib[0], vz, vz + P.vib[1], IW, 0.0, 5.0)
-wp(-1, rect(vx + 5, vx + 17, vz + 17, vz + 19.4), IW - P.vib[2] - tol)    # press fin
+cradle(1, xz, vx, vx + P.vib[0], vz, vz + P.vib[1], IW, 0.0, 5.0, extra=P.vib_extra)
+wp(-1, rect(vx + 2, vx + 12, vz + 17, vz + 19.4), IW - P.vib[2] - tol - P.vib_extra)   # press fin
 
 sw0, sw1 = P.switch_z - P.switch_h / 2, P.switch_z + P.switch_h / 2
 if P.switch_kind == "toggle":       # round bushing hole, nut on the outside
@@ -613,7 +613,7 @@ for s in (-1, 1):
         cuts.append(prism(uv([(9, v + 6), (38, v), (38, v + 1.4), (9, v + 7.4)]),
                           s * (GW - 0.6), s * BIG))
 
-# ---- receiver block: Pico (left) and Wago rack (right) ----------------------
+# ---- receiver block: Pico (left) and Wago connectors ---------------------------
 hi = P.pico_hole_inset
 for pu in (pico_u0 + hi, pico_u1 - hi):
     for pv in (pico_v0 + hi, pico_v1 - hi):
@@ -622,16 +622,40 @@ for pu in (pico_u0 + hi, pico_u1 - hi):
         cuts.append(cyl_y(cx, cz, P.pilot_m25 / 2, -(GI - pico_so) - (pico_so + wall - 0.8),
                           -(GI - pico_so) + 0.1))
 
-wago_u = P.wago[1] + tol                      # pocket size along u
-wv0, wv1 = P.wago_v, P.wago_v + P.wago[0] + tol
-rack_u1 = d - wall - 2.6
-rack_u0 = rack_u1 - 3 * wago_u - 2 * 1.2
-wago_y = RWI - P.wago[2] - 0.15               # inner face of the connectors (widened wall)
-for i in (1, 2):
-    us = rack_u0 + i * wago_u + (i - 1) * 1.2
-    wp(1, uv_rect(us, us + 1.2, wv0, wv1), wago_y + 3.0)
-wp(1, uv_rect(rack_u0, rack_u1, wv1, wv1 + rib), wago_y + 3.0)
-wp(1, uv_rect(rack_u0, rack_u1, wv0 - rib, wv0), wago_y + 3.0)
+# Wago pockets. Each pocket: a stop behind the connector's back face, side
+# walls, and two small tabs at the open (wire) end so it cannot slide out.
+WL = P.wago_len + tol
+wago_y = RWI - P.wago_h - 0.15                # flat ones: face toward the seam
+stand_y0 = -GI + 0.3                          # standing ones: left end
+WAGO_SLOTS = []
+wr = P.wago_rib
+for ways, how, wu, wv in P.wagos:
+    W = P.wago_w[ways] + tol
+    if how == "flat":
+        u0, u1, v0, v1 = wu, wu + W, wv, wv + WL
+        reach = wago_y + 3.0                  # ribs cover the outer part of the connector
+        wp(1, uv_rect(u0, u1, v0 - wr, v0), reach)                        # back stop
+        wp(1, uv_rect(u0 - wr, u0, v0 - wr, v1), reach)                   # sides
+        wp(1, uv_rect(u1, u1 + wr, v0 - wr, v1), reach)
+        wp(1, uv_rect(u0, u0 + 1.2, v1, v1 + wr), wago_y + 1.5)           # wire-end tabs
+        wp(1, uv_rect(u1 - 1.2, u1, v1, v1 + wr), wago_y + 1.5)
+        y0, y1 = wago_y, wago_y + P.wago_h
+        u_len = W
+    else:
+        T = P.wago_h + tol
+        u0, u1, v0, v1 = wu, wu + T, wv, wv + WL
+        dn = how == "stand_dn"
+        back = (v0 - wr, v0) if dn else (v1, v1 + wr)
+        wire = (v1, v1 + wr) if dn else (v0 - wr, v0)
+        sides = (v0 - wr, v1) if dn else (v0, v1 + wr)
+        both(uv_rect(u0, u1, *back))                                      # back stop
+        both(uv_rect(u0 - wr, u0, *sides))                                # sides
+        both(uv_rect(u1, u1 + wr, *sides))
+        wp(-1, uv_rect(u0, u1, *wire), stand_y0 + 1.5)                    # wire-end tabs
+        wp(1, uv_rect(u0, u1, *wire), stand_y0 + W - 1.5)
+        y0, y1 = stand_y0, stand_y0 + W - tol
+        u_len = T
+    WAGO_SLOTS.append((ways, how, u0 + tol / 2, u0 + u_len - tol / 2, v0 + tol / 2, v1 - tol / 2, y0, y1))
 
 # data port: Pico micro-USB out of the back of the grip
 mw, mh = P.musb_slot
@@ -855,8 +879,16 @@ def components():
     my1 = GI - P.board_standoff
     c["MOSFET"] = (prism(uv_rect(mu0, mu1, mv0, mv1), my1 - P.mosfet[2], my1), (0.80, 0.30, 0.30))
     c["vibration motor"] = (box(vx, vx + P.vib[0], IW - P.vib[2], IW, vz, vz + P.vib[1]), (0.60, 0.30, 0.70))
-    c["rocker switch"] = (box(L - P.switch_depth, L + 1.5, -P.switch_w / 2 + 1, P.switch_w / 2 - 1, sw0 + 1, sw1 - 1)
-                          + box(L - 0.4, L + 1.5, -P.switch_w / 2 - 1.5, P.switch_w / 2 + 1.5, sw0 - 1.5, sw1 + 1.5),
+    if P.switch_kind == "toggle":
+        th, tw, td = P.toggle_body
+        xb = L - wall - P.toggle_nut_gap
+        sw_solid = (box(xb - td, xb, -tw / 2, tw / 2, P.switch_z - th / 2, P.switch_z + th / 2)
+                    + cyl_x(xb, L + 8.0, P.toggle_hole_d / 2 - 0.2, z=P.switch_z)          # bushing
+                    + cyl_x(L, L + 6.0, 9.5, z=P.switch_z))                              # boot nut
+    else:
+        sw_solid = (box(L - P.switch_depth, L + 1.5, -P.switch_w / 2 + 1, P.switch_w / 2 - 1, sw0 + 1, sw1 - 1)
+                    + box(L - 0.4, L + 1.5, -P.switch_w / 2 - 1.5, P.switch_w / 2 + 1.5, sw0 - 1.5, sw1 + 1.5))
+    c["rear switch"] = (sw_solid,
                           (0.85, 0.15, 0.15))
     py = -GI + pico_so
     c["Pico breakout"] = (prism(uv_rect(pico_u0, pico_u1, pico_v0, pico_v1), py, py + P.pico[2]), (0.15, 0.55, 0.30))
@@ -868,10 +900,8 @@ def components():
     c["PD trigger"] = (prism(uv_rect(pdu0, pdu1, pd_v0, pd_v1), pd_pcb, pd_seat)
                        + prism(uv_rect(P.pd_u - 4.5, P.pd_u + 4.5, pd_v1 - 7.5, pd_v1), pd_sock, pd_pcb),
                        (0.25, 0.65, 0.65))
-    for i in range(3):
-        us = rack_u0 + i * (wago_u + 1.2) + tol / 2
-        c[f"Wago {i + 1}"] = (prism(uv_rect(us, us + P.wago[1], wv0 + tol / 2, wv0 + tol / 2 + P.wago[0]),
-                                    wago_y, wago_y + P.wago[2]), (0.95, 0.60, 0.15))
+    for i, (ways, how, a0, a1, b0, b1, y0, y1) in enumerate(WAGO_SLOTS):
+        c[f"Wago {i + 1} ({ways}-way)"] = (prism(uv_rect(a0, a1, b0, b1), y0, y1), (0.95, 0.60, 0.15))
     for name, T in (("ToF A", TA), ("ToF B", TB)):
         zf = P.tof_chip_h
         pcb = Manifold.cube([tb_short, tb_long, tb_pcb], True).translate([T["cx"], 0, zf + 0.15 + tb_pcb / 2])
@@ -885,14 +915,13 @@ COMPONENTS = components()
 
 
 # ================================================================== checks ==
-WIRED = ["Pico breakout", "buck XY-3606", "PD trigger", "Wago 1", "Wago 2", "Wago 3", "MOSFET",
-         "relay", "MPU6050", "vibration motor", "rocker switch", "fan", "IR sensor", "ToF A", "ToF B"]
+WIRED = ["Pico breakout", "buck XY-3606", "PD trigger", "MOSFET", "relay", "MPU6050", "vibration motor", "rear switch", "fan", "IR sensor", "ToF A", "ToF B"]
 
 
 def check_wires():
     """Every board that needs wires must be reachable from the Pico's plug space."""
     import wiring
-    bundles = {n: P.wire_bundle for n in WIRED}
+    bundles = {n: P.wire_bundle for n in WIRED + [k for k in COMPONENTS if k.startswith("Wago")]}
     bundles["LED ring"] = P.led_bundle
     bundles["thermal fuse"] = 2.0                               # its bare legs, through the lead slot
     comps = {n: m for n, (m, _) in COMPONENTS.items() if n != "Pico plug space"}

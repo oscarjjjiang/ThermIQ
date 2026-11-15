@@ -46,9 +46,15 @@ They are marked `[MEASURE]` in `params.py`. The defaults are best guesses.
 - **VL53L0X boards** (`tof_board`, `tof_chip_off`): the model assumes the common
   25 x 10.7 mm board, pins along a long edge, chip 2 mm off centre away from
   the pins. Mount both with the pins along the **top** edge.
-- **Rear switch** (`switch_kind`): the cut-out is a KCD1 rocker (21 x 15). If
-  your switch is a bat-handle toggle with a threaded bushing, set
-  `switch_kind = "toggle"` and `toggle_hole_d`.
+- **Wago 221 connectors** (`wago_len`, `wago_h`, `wago_w`): 20.2 long, 8.5 thick,
+  13.1 / 18.7 / 29.8 wide for 2- / 3- / 5-way.
+- **Rear switch**: modelled for the KN3C-101 toggle (Joinfworld, with boot
+  cover): 12.2 mm hole for its M12 bushing, body about 30 x 20 mm and 34 mm
+  deep behind the panel including the screw terminals (`toggle_body`). The
+  lever moves up and down. Set `switch_kind = "rocker"` to go back to the
+  KCD1 cut-out.
+- **Vibration motor module** (`vib`): its pocket is 0.5 mm bigger than the
+  22 x 20 x 8 size each way (`vib_extra`).
 
 ## Parts and how to print them
 
@@ -64,8 +70,8 @@ ASA or PETG, 0.2 mm layers, 3 walls. Wall 2.4 mm, ribs 1.6 mm.
 
 ## Hardware
 
-- 14 x M3 heat-set inserts (4.2 mm holes, 5.5 deep), all in the left shell
-- 14 x M3 x 12 socket-cap screws
+- 13 x M3 heat-set inserts (4.2 mm holes, 5.5 deep), all in the left shell
+- 13 x M3 x 12 socket-cap screws
 - 1 x M3 x 16 screw and nut to pinch the barrel clamp ring
 - M2.5 self-tapping screws: 4 for the Pico breakout, 2 to 4 for the MPU6050,
   2 for the PD clamp bar
@@ -82,22 +88,27 @@ the bench while you wire it.
    its corner posts.
 2. Right shell: MOSFET module into its corner posts in the lower grip (the buck
    converter beside it keeps it in when the shells close), vibration motor into
-   its pocket, the three Wago connectors into
-   the rack, PD board onto its rails with the clamp bar screwed over the socket.
+   its pocket, PD board onto its rails with the clamp bar screwed over the socket.
 3. Wrap the tube's rear 10 mm in ceramic paper, put a paper washer on its end,
    slide it into the clamp ring and pinch the screw.
-4. Into the left shell: clamp ring, thermal fuse (in the two clip bars of the
+4. Wire up the six Wago connectors first (they are easier to load out of the
+   case), then drop them into their pockets: four 5-way standing across the
+   front of the receiver block, two rows, wires facing the gap between the rows;
+   one 5-way and one 3-way lying flat against the right shell beside the Pico,
+   wires facing down the grip.
+5. Into the left shell: clamp ring, thermal fuse (in the two clip bars of the
    fuse bay; its legs go down through the slot under the bay), fan duct, fan (inlet facing the right shell; if your fan's inlet
    ends up on the other side, set `fan_intake_side = "left"`), relay (its board edges slide under the ledges),
-   infrared sensor (can into the half-bore, board into the slot), rear switch.
+   infrared sensor (can into the half-bore, board into the slot), toggle switch
+   (inside nut and washer on the bushing first; the boot cover screws on outside).
    ToF A into the slot above the infrared window, ToF B into the chin, both with
    the pins at the top and the Dupont plugs already on.
    ToF A's wires go back over the infrared board and down into the body.
    ToF B's wires run back through the hollow keel, down the loop and into the
    front of the grip, then up to the Pico.
-5. Shroud: LED ring into the back of the bezel, back ring behind it, wires
+6. Shroud: LED ring into the back of the bezel, back ring behind it, wires
    through the notch. Seat the shroud's cone in the left shell's front hole.
-6. Close the right shell and fit the 14 screws.
+7. Close the right shell and fit the 13 screws.
 
 Both cables plug in from outside: USB-C power at the heel, micro-USB data at the
 top of the back of the grip (with a pull-out cover).
@@ -158,6 +169,13 @@ model departs from it:
     Every build checks that a 6 mm bundle can reach each board from the Pico
     (3 mm for the LED ring's leads, 2 mm for the fuse legs): see `report.txt`
     and `wire_paths.png`.
+13. **Room for six Wago connectors** (added on request): four 5-way, one 5-way
+    and one 3-way, for the 20 V, 5 V, 3.3 V, SDA, SCL and 20 V-side ground
+    splits. The receiver block is 15.5 mm longer at the front (`block_front`)
+    to hold the four standing ones; the grip and finger room are unchanged.
+    Each pocket has a back stop, side walls and two small tabs at the wire end.
+    Edit the `wagos` list to change sizes or positions; the build flags any
+    clash and checks each one can be wired.
 
 ## ToF readings, for the firmware
 

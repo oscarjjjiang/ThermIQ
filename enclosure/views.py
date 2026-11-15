@@ -129,8 +129,23 @@ def render(items, toward, path, width=1700, title=None, labels=None, margin=70):
         tw = draw.textlength(text, font=f_small)
         draw.rectangle([lx - tw / 2 - 4, ly - 10, lx + tw / 2 + 4, ly + 10], fill=(255, 255, 255))
         draw.text((lx - tw / 2, ly - 10), text, fill=(20, 20, 20), font=f_small)
-    out.save(path)
+    _save(out, path)
     return path
+
+
+def _save(img, path):
+    """Write via a temporary file; if the picture is open elsewhere (Windows locks
+    it), retry a few times and then carry on without it instead of stopping."""
+    import time
+    tmp = path + ".tmp.png"
+    img.save(tmp)
+    for _ in range(10):
+        try:
+            os.replace(tmp, path)
+            return
+        except OSError:
+            time.sleep(0.5)
+    print(f"  (could not replace {os.path.basename(path)} - is it open? new version left in {tmp})")
 
 
 def _centre(m):
