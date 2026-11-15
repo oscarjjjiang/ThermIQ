@@ -881,6 +881,7 @@ def components():
     c["vibration motor"] = (box(vx, vx + P.vib[0], IW - P.vib[2], IW, vz, vz + P.vib[1]), (0.60, 0.30, 0.70))
     if P.switch_kind == "toggle":
         th, tw, td = P.toggle_body
+        td += P.toggle_terminals
         xb = L - wall - P.toggle_nut_gap
         sw_solid = (box(xb - td, xb, -tw / 2, tw / 2, P.switch_z - th / 2, P.switch_z + th / 2)
                     + cyl_x(xb, L + 8.0, P.toggle_hole_d / 2 - 0.2, z=P.switch_z)          # bushing

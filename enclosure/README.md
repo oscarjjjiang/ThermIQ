@@ -49,9 +49,10 @@ They are marked `[MEASURE]` in `params.py`. The defaults are best guesses.
 - **Wago 221 connectors** (`wago_len`, `wago_h`, `wago_w`): 20.2 long, 8.5 thick,
   13.1 / 18.7 / 29.8 wide for 2- / 3- / 5-way.
 - **Rear switch**: modelled for the KN3C-101 toggle (Joinfworld, with boot
-  cover): 12.2 mm hole for its M12 bushing, body about 30 x 20 mm and 34 mm
-  deep behind the panel including the screw terminals (`toggle_body`). The
-  lever moves up and down. Set `switch_kind = "rocker"` to go back to the
+  cover): 12.2 mm hole for its M12 bushing. Body measured 15 x 20 x 30 mm; the
+  30 mm side runs the way the lever moves (up and down), and 20 mm is kept for
+  both short sides so it fits either way round (`toggle_body`), plus 10 mm
+  for the screw terminals and wire bends (`toggle_terminals`). Set `switch_kind = "rocker"` to go back to the
   KCD1 cut-out.
 - **Vibration motor module** (`vib`): its pocket is 0.5 mm bigger than the
   22 x 20 x 8 size each way (`vib_extra`).

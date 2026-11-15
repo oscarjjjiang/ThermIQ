@@ -114,8 +114,10 @@ switch_kind = "toggle"     # "rocker": KCD1 snap-in cut-out   "toggle": round ho
 # Toggle switch KN3C-101 (Joinfworld, with boot cover): M12 threaded bushing,
 # fixed with the boot's nut outside and a nut + washer inside.
 toggle_hole_d = 12.2       # [MEASURE] bushing thread 12 mm + 0.2
-toggle_body = (30.0, 20.0, 34.0)   # [MEASURE] height (lever moves up/down), width,
-                                   # depth behind the panel incl. screw terminals
+toggle_body = (30.0, 20.0, 20.0)   # measured 15 x 20 x 30 mm: height (lever moves
+                                   # up/down), width, depth behind the panel. 20 is kept
+                                   # for both short sides so it fits either way round.
+toggle_terminals = 10.0    # screw terminals and wire bends below the body
 toggle_nut_gap = 3.0       # inside nut + washer between the panel and the body
 switch_w = 15.0            # KCD1 cut-out, across the gun
 switch_h = 21.0
