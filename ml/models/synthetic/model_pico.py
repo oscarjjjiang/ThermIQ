@@ -1,4 +1,4 @@
-# model_pico.py - PrintBarber Air motion classifier (MicroPython). AUTO-GENERATED
+# model_pico.py - ThermIQ Air motion classifier (MicroPython). AUTO-GENERATED
 # by training/export_pico.py on 2026-11-12 - do not edit by hand, re-run train.bat.
 #
 # Trained on: SYNTHETIC data (synth1, synth2, synth3) - for testing only

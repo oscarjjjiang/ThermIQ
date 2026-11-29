@@ -1,6 +1,6 @@
 @echo off
 REM ================================================================
-REM  PrintBarber Air - Copy the trained model to the Pico
+REM  ThermIQ Air - Copy the trained model to the Pico
 REM  copy_model.bat = models\model_pico.py.  copy_model.bat synthetic = the fake-data model.
 REM ================================================================
 cd /d "%~dp0"

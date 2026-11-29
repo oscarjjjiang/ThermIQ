@@ -1,4 +1,4 @@
-# PrintBarber Air - motion classifier (SWEEP / HOVER / STILL)
+# ThermIQ Air - motion classifier (SWEEP / HOVER / STILL)
 
 A small neural network on the Pico decides, from the motion sensor (IMU)
 alone, what you are doing with the gun:

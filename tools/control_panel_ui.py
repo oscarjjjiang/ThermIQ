@@ -100,7 +100,7 @@ class ControlPanel:
         self.connected = False
         self.pico = {}                   # last "S," status from the Pico
 
-        root.title("PrintBarber - control panel")
+        root.title("ThermIQ - control panel")
         root.geometry("1280x800")
 
         # ------------------------------------------------ top bar

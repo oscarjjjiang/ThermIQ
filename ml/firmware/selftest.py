@@ -1,4 +1,4 @@
-# selftest.py - hardware self-test for the PrintBarber Air ML logging set-up.
+# selftest.py - hardware self-test for the ThermIQ Air ML logging set-up.
 #
 # Run it from the laptop (selftest.bat does this):
 #     ..\.venv\Scripts\python.exe -m mpremote run firmware\selftest.py
@@ -27,7 +27,7 @@ def check(name, ok, detail=""):
     print("  [%s] %s %s" % (PASS if ok else FAIL, name, detail))
 
 
-print("=== PrintBarber Air self-test ===")
+print("=== ThermIQ Air self-test ===")
 print("heater GP15 and fan GP14 are LOW")
 i2c0, i2c1 = pb.make_buses()
 trigger = pb.make_trigger()

@@ -1,5 +1,5 @@
 """
-PrintBarber Air enclosure - every dimension lives here, in millimetres.
+ThermIQ Air enclosure - every dimension lives here, in millimetres.
 
 Change a number, then run:   .venv\\Scripts\\python enclosure\\build.py
 The STL files and preview pictures in enclosure\\out are rebuilt.

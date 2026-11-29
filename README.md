@@ -1,4 +1,4 @@
-# PrintBarber Air
+# ThermIQ Air
 
 A handheld, pistol-grip hot-air gun that removes stringing from 3D prints.
 It only heats **while it is moving**: if the hand pauses for ~0.3 s, the
@@ -138,6 +138,8 @@ mpremote run tests/test_08_vibration.py       vibration motor
 mpremote run tests/test_09_lasers.py          lasers  (point at a wall!)
 mpremote run tests/test_10_fan.py             fan     (needs 20 V)
 mpremote run tests/test_11_heater_safety.py   checks heater line has NO current with GP15 LOW
+mpremote run tests/test_16_switch_heater.py   HEATS: switch ON = nichrome ON, fan on all the time
+                                              (30 s per switch-on, 2 min max, read its header first)
 ```
 
 **Live sensor window:** double-click `start_dashboard.bat` and press START.

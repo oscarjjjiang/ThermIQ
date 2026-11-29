@@ -26,3 +26,12 @@ ml/data/processed/
 ml/data/raw/*.bak
 ml/models/mlp.joblib
 ml/models/synthetic/mlp.joblib
+
+# air/ pipeline: generated files (rebuild with air\tools\*.bat).
+# air/data/raw/ (your real recordings) and air/models/model_pico.py ARE kept in git.
+air/data/synthetic/
+air/models/synthetic/
+air/reports/synthetic/
+air/models/*.joblib
+air/build/
+air/data/raw/*.bak

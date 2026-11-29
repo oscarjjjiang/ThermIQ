@@ -1,0 +1,21 @@
+{
+  "_help": "Guided recording protocol (logger). label: SWEEP, HOVER, SHAKE or TRANSITION. 'repeat' makes N copies of a step; with 'shuffle' the steps come in random order (the calibration step stays first). A rest (labelled TRANSITION) goes between steps. 'tag' is stored per sample and shown in the report (e.g. how well 'small_jiggle' is recognised as HOVER). Total per class: 4 x 60 s.",
+  "countdown_s": 3,
+  "rest_s": 10,
+  "rest_instruction": "REST - relax your hand. Next step coming up.",
+  "shuffle": true,
+  "steps": [
+    {"name": "calibrate", "label": "TRANSITION", "duration_s": 5, "repeat": 1, "tag": "calib", "keep_first": true,
+     "instruction": "Put the gun DOWN on the bench and don't touch it."},
+    {"name": "sweep", "label": "SWEEP", "duration_s": 60, "repeat": 4, "tag": "sweep",
+     "instruction": "SWEEP: big strokes across the print, like removing stringing. Vary speed and direction."},
+    {"name": "shake", "label": "SHAKE", "duration_s": 60, "repeat": 4, "tag": "shake",
+     "instruction": "SHAKE: jiggle the gun FAST and BIG over one spot (a few cm, several times a second)."},
+    {"name": "hold", "label": "HOVER", "duration_s": 60, "repeat": 2, "tag": "hold",
+     "instruction": "HOVER: hold the gun still in your hand over one spot of the print."},
+    {"name": "small_jiggle", "label": "HOVER", "duration_s": 60, "repeat": 1, "tag": "small_jiggle",
+     "instruction": "SMALL JIGGLE (counts as HOVER): wiggle the gun a little - just a few mm - over one spot."},
+    {"name": "set_down", "label": "HOVER", "duration_s": 60, "repeat": 1, "tag": "set_down",
+     "instruction": "SET DOWN (counts as HOVER): put the gun down on the bench and let go."}
+  ]
+}

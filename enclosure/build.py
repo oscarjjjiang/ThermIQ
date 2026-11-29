@@ -1,5 +1,5 @@
 """
-Builds the PrintBarber Air enclosure from the numbers in params.py.
+Builds the ThermIQ Air enclosure from the numbers in params.py.
 
 Run from the project folder:
     .venv\\Scripts\\python enclosure\\build.py            (parts + checks + pictures)
@@ -934,7 +934,7 @@ def check_wires():
 def run_checks():
     lines = []
     say = lines.append
-    say("PrintBarber Air enclosure - build report")
+    say("ThermIQ Air enclosure - build report")
     say("=" * 60)
     bb_all = union(list(PARTS.values())).bounding_box()
     say(f"Overall size (X, Y, Z): {bb_all[3] - bb_all[0]:.0f} x {bb_all[4] - bb_all[1]:.0f} "
@@ -1068,7 +1068,7 @@ def write_stl(path, m):
     rec = np.zeros(len(tri), dtype=[("n", "<f4", 3), ("v", "<f4", (3, 3)), ("a", "<u2")])
     rec["n"], rec["v"] = nrm, tri
     with open(path, "wb") as f:
-        f.write(b"PrintBarber Air".ljust(80, b" "))
+        f.write(b"ThermIQ Air".ljust(80, b" "))
         f.write(np.uint32(len(tri)).tobytes())
         f.write(rec.tobytes())
 

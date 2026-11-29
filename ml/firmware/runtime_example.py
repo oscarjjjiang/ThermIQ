@@ -1,4 +1,4 @@
-# runtime_example.py - PrintBarber Air: the trained classifier running live on the Pico.
+# runtime_example.py - ThermIQ Air: the trained classifier running live on the Pico.
 #
 # EXAMPLE ONLY: heater (GP15) and fan (GP14) stay LOW. It prints what it
 # WOULD do. Nothing is ever switched on.

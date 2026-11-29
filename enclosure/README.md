@@ -1,4 +1,4 @@
-# PrintBarber Air enclosure
+# ThermIQ Air enclosure
 
 A parametric, 3D-printable shell for the hot-air tool: two clamshell halves plus
 the muzzle shroud, fan duct, barrel clamp ring and three small

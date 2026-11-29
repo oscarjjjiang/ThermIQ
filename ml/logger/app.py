@@ -1,4 +1,4 @@
-"""app.py - PrintBarber Air data logger (one window, three tabs).
+"""app.py - ThermIQ Air data logger (one window, three tabs).
 
     run_logger.bat          (or: ..\\.venv\\Scripts\\python.exe logger\\app.py)
 
@@ -688,7 +688,7 @@ class App:
         self.cfg = F.load_config()
         self.last_saved = None
         self.root = tk.Tk()
-        self.root.title("PrintBarber Air - data logger")
+        self.root.title("ThermIQ Air - data logger")
         self.root.geometry("1250x800")
         nb = ttk.Notebook(self.root)
         nb.pack(fill="both", expand=True)

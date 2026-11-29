@@ -378,7 +378,7 @@ def main():
     # ---------------- text
     est_us_lo, est_us_hi = exp["macs"] * 25 / 125 + 40, exp["macs"] * 60 / 125 + 80
     L = []
-    L.append("# PrintBarber Air - motion classifier report")
+    L.append("# ThermIQ Air - motion classifier report")
     L.append("")
     if synthetic:
         L.append("**SYNTHETIC DATA - this report only proves the pipeline works. The numbers say nothing "
@@ -477,7 +477,7 @@ def main():
              "chosen from %s (best: %d)." % (chosen["ws"], 100 * cfg["overlap"], 100 * cfg["min_label_fraction"],
                                            tc["learning_rate"], tc["batch_size"], tc["max_epochs"], tc["patience"],
                                            tc["l2_alpha"], tc["tree_depths"], det["tree_depth"]))
-    ctx = {"title": "PrintBarber Air - classifier report" + (" (synthetic)" if synthetic else ""),
+    ctx = {"title": "ThermIQ Air - classifier report" + (" (synthetic)" if synthetic else ""),
            "md": "\n".join(L) + "\n"}
     html_path = write_report(report_dir, ctx, img)
     with open(os.path.join(report_dir, "results.json"), "w", encoding="utf-8") as f:

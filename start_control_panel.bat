@@ -1,6 +1,6 @@
 @echo off
 REM ================================================================
-REM  PrintBarber Air - Control Panel
+REM  ThermIQ Air - Control Panel
 REM  Double-click this file to switch every part on and off from the laptop.
 REM  (Close Thonny's connection to the Pico first: Run -> Disconnect.)
 REM ================================================================

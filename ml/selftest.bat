@@ -1,6 +1,6 @@
 @echo off
 REM ================================================================
-REM  PrintBarber Air - Hardware self-test
+REM  ThermIQ Air - Hardware self-test
 REM  I2C scan on both buses + 5 s stream with the real sample rate.
 REM ================================================================
 cd /d "%~dp0"

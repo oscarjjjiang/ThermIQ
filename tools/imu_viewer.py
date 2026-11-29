@@ -78,7 +78,7 @@ class SerialReader(threading.Thread):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Live view of the PrintBarber motion sensor.")
+    parser = argparse.ArgumentParser(description="Live view of the ThermIQ motion sensor.")
     parser.add_argument("--port", help="e.g. COM4 (default: auto-detect Pico)")
     parser.add_argument("--window", type=float, default=10, help="seconds shown (default 10)")
     parser.add_argument("--no-restart", action="store_true", help="don't restart main.py")
@@ -108,7 +108,7 @@ def main():
 
     # ---- build the window: two graphs on the left, numbers on the right ----
     fig = plt.figure(figsize=(12, 6.5))
-    fig.canvas.manager.set_window_title("PrintBarber Air - IMU live view")
+    fig.canvas.manager.set_window_title("ThermIQ Air - IMU live view")
     grid = fig.add_gridspec(2, 2, width_ratios=[3, 1])
     ax_acc = fig.add_subplot(grid[0, 0])
     ax_gyro = fig.add_subplot(grid[1, 0], sharex=ax_acc)

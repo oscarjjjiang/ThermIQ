@@ -1,4 +1,4 @@
-# main.py - PrintBarber Air DATA-LOGGING firmware (MicroPython, Raspberry Pi Pico)
+# main.py - ThermIQ Air DATA-LOGGING firmware (MicroPython, Raspberry Pi Pico)
 #
 # Copy to the Pico as main.py (flash_logger.bat does it), together with
 # pb_sensors.py. It starts by itself at power-up and streams:
@@ -58,7 +58,7 @@ def put_int(buf, pos, value):
 
 
 def run():
-    print("# PBLOG 2  PrintBarber Air logging firmware")
+    print("# PBLOG 2  ThermIQ Air logging firmware")
     print("# heater GP15 = LOW, fan GP14 = LOW (held off the whole time)")
 
     i2c0, i2c1 = pb.make_buses()

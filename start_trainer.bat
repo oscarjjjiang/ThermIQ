@@ -1,6 +1,6 @@
 @echo off
 REM ================================================================
-REM  PrintBarber Air - Motion Trainer
+REM  ThermIQ Air - Motion Trainer
 REM  Double-click this file to open the training app.
 REM  (Close Thonny's connection to the Pico first: Run -> Disconnect.)
 REM ================================================================

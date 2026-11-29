@@ -1,0 +1,20 @@
+{
+  "_help": "Settings shared by the logger, training/features.py and train.py. The Pico's own settings are in firmware/config.py (window and sample rate must match).",
+  "sample_hz": 200,
+  "window_s": 0.5,
+  "overlap": 0.5,
+  "min_label_fraction": 0.8,
+  "flag_last_s": 3.0,
+  "training": {
+    "mlp_hidden": 16,
+    "learning_rate": 0.001,
+    "batch_size": 32,
+    "max_epochs": 300,
+    "patience": 20,
+    "l2_alpha": 0.001,
+    "tree_depths": [4, 5, 6],
+    "deploy": "tree",
+    "_deploy_help": "model_pico.py on the Pico: tree (best depth above, readable if/else code) or mlp",
+    "seed": 42
+  }
+}

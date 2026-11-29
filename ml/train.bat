@@ -1,6 +1,6 @@
 @echo off
 REM ================================================================
-REM  PrintBarber Air - Train the motion classifier
+REM  ThermIQ Air - Train the motion classifier
 REM  train.bat = your data in data\raw.  train.bat --data data\synthetic\raw = fake data.
 REM ================================================================
 cd /d "%~dp0"

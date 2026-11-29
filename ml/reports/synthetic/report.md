@@ -1,4 +1,4 @@
-# PrintBarber Air - motion classifier report
+# ThermIQ Air - motion classifier report
 
 **SYNTHETIC DATA - this report only proves the pipeline works. The numbers say nothing about the real gun.**
 

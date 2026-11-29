@@ -159,7 +159,7 @@ def make_all(parts, comps, colors, out_dir, cones=None):
     C = [(m, col) for m, col in comps.values()]
 
     render(P + C, (-0.55, -0.62, 0.42), os.path.join(out_dir, "view_assembled.png"),
-           title="PrintBarber Air - assembled")
+           title="ThermIQ Air - assembled")
     render(P + C, (-1.0, -0.42, 0.30), os.path.join(out_dir, "view_front.png"),
            title="Front view (IR window, ToF A above it, ToF B in the chin)")
     render(P + C, (0.0, -1.0, 0.0), os.path.join(out_dir, "view_side.png"),

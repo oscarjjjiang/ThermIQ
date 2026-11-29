@@ -1,6 +1,6 @@
 @echo off
 REM ================================================================
-REM  PrintBarber Air - ML data logger
+REM  ThermIQ Air - ML data logger
 REM  Double-click to open the logger (Record / Review / Dataset).
 REM ================================================================
 cd /d "%~dp0"

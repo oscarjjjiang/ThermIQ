@@ -1,4 +1,4 @@
-"""trainer_app.py - PrintBarber Air Motion Trainer.
+"""trainer_app.py - ThermIQ Air Motion Trainer.
 
 One window to:
   1. RECORD   labelled clips of still / shake / move (with live graphs)
@@ -135,7 +135,7 @@ class PicoStream:
 class TrainerApp(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title("PrintBarber Air - Motion Trainer")
+        self.title("ThermIQ Air - Motion Trainer")
         self.geometry("1360x860")
         self.minsize(1100, 720)
         self.configure(bg=BG)
@@ -218,7 +218,7 @@ class TrainerApp(tk.Tk):
     def _build_header(self):
         bar = tk.Frame(self, bg=BG)
         bar.pack(fill="x", padx=16, pady=(12, 8))
-        tk.Label(bar, text="PrintBarber Air", font=(FONT, 18, "bold"), bg=BG, fg=TEXT).pack(side="left")
+        tk.Label(bar, text="ThermIQ Air", font=(FONT, 18, "bold"), bg=BG, fg=TEXT).pack(side="left")
         tk.Label(bar, text="  Motion Trainer: record → train → test", font=(FONT, 12),
                  bg=BG, fg=MUTED).pack(side="left", pady=(5, 0))
 

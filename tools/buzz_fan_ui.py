@@ -46,7 +46,7 @@ class BuzzFanApp:
         self.process = None              # the running mpremote, or None
         self.lines = queue.Queue()       # text from the Pico, filled by a thread
 
-        root.title("PrintBarber - buzz + fan test")
+        root.title("ThermIQ - buzz + fan test")
         root.geometry("460x420")
 
         tk.Label(root, text="Run the buzz + fan-when-still test?",

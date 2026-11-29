@@ -1,4 +1,4 @@
-PrintBarber Air enclosure - build report
+ThermIQ Air enclosure - build report
 ============================================================
 Overall size (X, Y, Z): 264 x 54 x 194 mm
 Sensor block top: 81.0 mm above the body floor (29.0 above the body roof); chin bottom 23.7 mm below the body floor

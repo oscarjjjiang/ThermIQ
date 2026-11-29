@@ -3,7 +3,7 @@
 #
 # Copy this file to the Pico's root folder (flash_logger.bat does it).
 #
-# Wiring (PrintBarber Air, ML set-up):
+# Wiring (ThermIQ Air, ML set-up):
 #   I2C1  SDA=GP2  SCL=GP3   400 kHz   MPU6050 @ 0x68   (its own bus)
 #   I2C0  SDA=GP4  SCL=GP5   100 kHz   ToF A @ 0x30 (moved from 0x29 at boot)
 #                                      ToF B @ 0x29 (XSHUT on GP6)

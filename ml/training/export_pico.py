@@ -21,7 +21,7 @@ ONE = 1 << Q
 CLIP = 32767                 # every Q10 value is kept within +-32 (fits the maths)
 K_BITS = 14
 
-TEMPLATE = r'''# model_pico.py - PrintBarber Air motion classifier (MicroPython). AUTO-GENERATED
+TEMPLATE = r'''# model_pico.py - ThermIQ Air motion classifier (MicroPython). AUTO-GENERATED
 # by training/export_pico.py on {date} - do not edit by hand, re-run train.bat.
 #
 # Trained on: {trained_on}

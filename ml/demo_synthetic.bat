@@ -1,6 +1,6 @@
 @echo off
 REM ================================================================
-REM  PrintBarber Air - Demo on synthetic data
+REM  ThermIQ Air - Demo on synthetic data
 REM  Makes 3 fake participants, trains on them, opens the report.
 REM ================================================================
 cd /d "%~dp0"

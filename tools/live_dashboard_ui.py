@@ -162,7 +162,7 @@ class DashboardApp:
         self.process = None              # the running mpremote, or None
         self.lines = queue.Queue()       # text from the Pico, filled by a thread
 
-        root.title("PrintBarber - live sensors")
+        root.title("ThermIQ - live sensors")
         root.geometry("1000x760")
 
         # ------------------------------------------------ top row: buttons + status

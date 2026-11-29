@@ -115,7 +115,7 @@ def plot(path):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Log PrintBarber sensor CSV and plot motion.")
+    parser = argparse.ArgumentParser(description="Log ThermIQ sensor CSV and plot motion.")
     parser.add_argument("--port", help="serial port, e.g. COM5 (default: auto-detect Pico)")
     parser.add_argument("--seconds", type=int, help="stop after this many seconds")
     parser.add_argument("--out-dir", default="logs", help="folder for log files (default: logs)")

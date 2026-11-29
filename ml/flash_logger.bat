@@ -1,6 +1,6 @@
 @echo off
 REM ================================================================
-REM  PrintBarber Air - Flash the LOGGING firmware
+REM  ThermIQ Air - Flash the LOGGING firmware
 REM  Copies the ML logging firmware to the Pico (replaces main.py!). Close Thonny first.
 REM ================================================================
 cd /d "%~dp0"

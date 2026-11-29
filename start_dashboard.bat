@@ -1,6 +1,6 @@
 @echo off
 REM ================================================================
-REM  PrintBarber Air - Live Sensor Dashboard
+REM  ThermIQ Air - Live Sensor Dashboard
 REM  Double-click this file to open the live sensor window.
 REM  (Close Thonny's connection to the Pico first: Run -> Disconnect.)
 REM ================================================================

@@ -1,4 +1,4 @@
-# main.py - PrintBarber Air "sensor dashboard"
+# main.py - ThermIQ Air "sensor dashboard"
 #
 # Reads every sensor SAMPLE_HZ times per second and prints one CSV line
 # over USB. Lines starting with "#" are comments (status messages); the

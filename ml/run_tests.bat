@@ -1,6 +1,6 @@
 @echo off
 REM ================================================================
-REM  PrintBarber Air - Run all laptop tests
+REM  ThermIQ Air - Run all laptop tests
 REM  Features Pico==laptop, exported model==scikit-learn, decision chain, logger window.
 REM ================================================================
 cd /d "%~dp0"

@@ -1,4 +1,4 @@
-"""simulator.py - fake PrintBarber Air hardware for testing without a Pico.
+"""simulator.py - fake ThermIQ Air hardware for testing without a Pico.
 
 MotionSimulator produces realistic raw MPU6050 / ToF / trigger samples for
 each motion mode (SWEEP, HOVER, STILL, slow slide, rest). It is a small
@@ -277,7 +277,7 @@ class SimulatedPico:
 
     def _run(self):
         put = self.lines.put
-        put("# PBLOG 2  PrintBarber Air logging firmware (SIMULATED)")
+        put("# PBLOG 2  ThermIQ Air logging firmware (SIMULATED)")
         put("# I2C1: 0x68")
         put("# I2C0: 0x29 0x30 0x5a")
         put("# columns: t_us,ax,ay,az,gx,gy,gz,tofA,tofB,trig")
