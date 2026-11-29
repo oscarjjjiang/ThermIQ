@@ -1,5 +1,7 @@
 # ThermIQ Air
 
+<img src="docs/thermiq_prototype.jpg" alt="ThermIQ Air prototype: blue 3D-printed pistol-grip hot-air gun" width="420">
+
 A handheld, pistol-grip hot-air gun that removes stringing from 3D prints.
 It only heats **while it is moving**: if the hand pauses for ~0.3 s, the
 heater is cut and the fan blows cool air.
